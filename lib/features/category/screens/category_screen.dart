@@ -53,8 +53,50 @@ class _CategoryScreenState extends State<CategoryScreen> {
                   crossAxisSpacing: Dimensions.paddingSizeSmall,
                 ),
                 padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                itemCount: catController.categoryList!.length,
+                itemCount: catController.categoryList!.length + 1, // +1 for services category
                 itemBuilder: (context, index) {
+                  // Check if this is the services category (last item)
+                  final isServicesCategory = index == catController.categoryList!.length;
+                  
+                  if (isServicesCategory) {
+                    // Services category item
+                    return InkWell(
+                      onTap: () => Get.toNamed(RouteHelper.getServicesRoute()),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).cardColor,
+                          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
+                        ),
+                        alignment: Alignment.center,
+                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          Container(
+                            height: 50,
+                            width: 50,
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                            ),
+                            child: Icon(
+                              Icons.miscellaneous_services,
+                              size: 30,
+                              color: Theme.of(context).primaryColor,
+                            ),
+                          ),
+                          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                          Text(
+                            'services'.tr,
+                            textAlign: TextAlign.center,
+                            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ]),
+                      ),
+                    );
+                  }
+                  
+                  // Regular category item
                   return InkWell(
                     onTap: () => Get.toNamed(RouteHelper.getCategoryItemRoute(
                       catController.categoryList![index].id, catController.categoryList![index].name!,

@@ -24,7 +24,10 @@ class SplashRepository implements SplashRepositoryInterface {
 
     switch(source) {
       case DataSourceEnum.client:
-        Response response = await apiClient.getData(AppConstants.configUri);
+        Response response = await apiClient.getData(
+          AppConstants.configUri,
+          minimalHeadersOnWeb: GetPlatform.isWeb,
+        );
         if (response.statusCode == 200) {
           responseData = Response(statusCode: 200, body: response.body);
           LocalClient.organize(source, cacheId, jsonEncode(response.body), apiClient.getHeader());
@@ -46,7 +49,10 @@ class SplashRepository implements SplashRepositoryInterface {
 
     switch(source) {
       case DataSourceEnum.client:
-        Response response = await apiClient.getData(AppConstants.landingPageUri);
+        Response response = await apiClient.getData(
+          AppConstants.landingPageUri,
+          minimalHeadersOnWeb: GetPlatform.isWeb,
+        );
         if(response.statusCode == 200) {
           landingModel = LandingModel.fromJson(response.body);
           LocalClient.organize(source, cacheId, jsonEncode(response.body), apiClient.getHeader());

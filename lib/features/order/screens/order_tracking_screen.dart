@@ -25,6 +25,7 @@ import 'package:sixam_mart/common/widgets/custom_app_bar.dart';
 import 'package:sixam_mart/common/widgets/menu_drawer.dart';
 import 'package:sixam_mart/features/order/widgets/track_details_view_widget.dart';
 import 'package:sixam_mart/features/order/widgets/tracking_stepper_widget.dart';
+import 'package:sixam_mart/features/order/widgets/order_status_header_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -105,84 +106,105 @@ class OrderTrackingScreenState extends State<OrderTrackingScreen> {
           }
         }
 
-        return track != null ? SingleChildScrollView(
-          physics: isHovered || !ResponsiveHelper.isDesktop(context) ? const NeverScrollableScrollPhysics() : const AlwaysScrollableScrollPhysics(),
-          child: FooterView(
-            child: Center(child: SizedBox(width: Dimensions.webMaxWidth, height: ResponsiveHelper.isDesktop(context) ? 700 : MediaQuery.of(context).size.height * 0.85, child: Stack(children: [
+        return track != null ? Column(
+          children: [
+            // Status Header at Top
+            Container(
+              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+              child: OrderStatusHeaderWidget(orderStatus: track.orderStatus),
+            ),
+            
+            // Map and Tracking Section
+            Expanded(
+              child: SingleChildScrollView(
+                physics: isHovered || !ResponsiveHelper.isDesktop(context) ? const NeverScrollableScrollPhysics() : const AlwaysScrollableScrollPhysics(),
+                child: FooterView(
+                  child: Center(child: SizedBox(width: Dimensions.webMaxWidth, height: ResponsiveHelper.isDesktop(context) ? 600 : MediaQuery.of(context).size.height * 0.7, child: Stack(children: [
 
-              MouseRegion(
-                onEnter: (event) => onEntered(true),
-                onExit: (event) => onEntered(false),
-                child: GoogleMap(
-                  initialCameraPosition: CameraPosition(target: LatLng(
-                    double.parse(track.deliveryAddress!.latitude!), double.parse(track.deliveryAddress!.longitude!),
-                  ), zoom: 16),
-                  minMaxZoomPreference: const MinMaxZoomPreference(0, 16),
-                  zoomControlsEnabled: false,
-                  markers: _markers,
-                  onMapCreated: (GoogleMapController controller) {
-                    _controller = controller;
-                    _isLoading = false;
-                    setMarker(
-                      track!.orderType == 'parcel' ? Store(latitude: track.receiverDetails!.latitude, longitude: track.receiverDetails!.longitude,
-                          address: track.receiverDetails!.address, name: track.receiverDetails!.contactPersonName) : track.store, track.deliveryMan,
-                      track.orderType == 'take_away' ? Get.find<LocationController>().position.latitude == 0 ? track.deliveryAddress : AddressModel(
-                        latitude: Get.find<LocationController>().position.latitude.toString(),
-                        longitude: Get.find<LocationController>().position.longitude.toString(),
-                        address: Get.find<LocationController>().address,
-                      ) : track.deliveryAddress, track.orderType == 'take_away', track.orderType == 'parcel', track.moduleType == 'food',
-                    );
-                  },
-                  style: Get.isDarkMode ? Get.find<ThemeController>().darkMap : Get.find<ThemeController>().lightMap,
+                    MouseRegion(
+                      onEnter: (event) => onEntered(true),
+                      onExit: (event) => onEntered(false),
+                      child: GoogleMap(
+                        initialCameraPosition: CameraPosition(target: LatLng(
+                          double.parse(track.deliveryAddress!.latitude!), double.parse(track.deliveryAddress!.longitude!),
+                        ), zoom: 16),
+                        minMaxZoomPreference: const MinMaxZoomPreference(0, 16),
+                        zoomControlsEnabled: false,
+                        markers: _markers,
+                        onMapCreated: (GoogleMapController controller) {
+                          _controller = controller;
+                          _isLoading = false;
+                          setMarker(
+                            track!.orderType == 'parcel' ? Store(latitude: track.receiverDetails!.latitude, longitude: track.receiverDetails!.longitude,
+                                address: track.receiverDetails!.address, name: track.receiverDetails!.contactPersonName) : track.store, track.deliveryMan,
+                            track.orderType == 'take_away' ? Get.find<LocationController>().position.latitude == 0 ? track.deliveryAddress : AddressModel(
+                              latitude: Get.find<LocationController>().position.latitude.toString(),
+                              longitude: Get.find<LocationController>().position.longitude.toString(),
+                              address: Get.find<LocationController>().address,
+                            ) : track.deliveryAddress, track.orderType == 'take_away', track.orderType == 'parcel', track.moduleType == 'food',
+                          );
+                        },
+                        style: Get.isDarkMode ? Get.find<ThemeController>().darkMap : Get.find<ThemeController>().lightMap,
+                      ),
+                    ),
+
+                    _isLoading ? const Center(child: CircularProgressIndicator()) : const SizedBox(),
+
+                    // Show detailed stepper only if order is accepted or beyond
+                    if (track.orderStatus == 'accepted' || track.orderStatus == 'confirmed' || track.orderStatus == 'processing' || 
+                        track.orderStatus == 'handover' || track.orderStatus == 'picked_up' || track.orderStatus == 'delivered')
+                      Positioned(
+                        top: Dimensions.paddingSizeSmall, left: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeSmall,
+                        child: TrackingStepperWidget(status: track.orderStatus, takeAway: track.orderType == 'take_away'),
+                      ),
+
+                    Positioned(
+                      right: 15, bottom: track.orderType != 'take_away' && track.deliveryMan == null ? 150 : 220,
+                      child: InkWell(
+                        onTap: () => _checkPermission(() async {
+                          AddressModel address = await Get.find<LocationController>().getCurrentLocation(false, mapController: _controller);
+                          setMarker(
+                            track!.orderType == 'parcel' ? Store(latitude: track.receiverDetails!.latitude, longitude: track.receiverDetails!.longitude,
+                                address: track.receiverDetails!.address, name: track.receiverDetails!.contactPersonName) : track.store, track.deliveryMan,
+                            track.orderType == 'take_away' ? Get.find<LocationController>().position.latitude == 0 ? track.deliveryAddress : AddressModel(
+                              latitude: Get.find<LocationController>().position.latitude.toString(),
+                              longitude: Get.find<LocationController>().position.longitude.toString(),
+                              address: Get.find<LocationController>().address,
+                            ) : track.deliveryAddress, track.orderType == 'take_away', track.orderType == 'parcel', track.moduleType == 'food',
+                            currentAddress: address, fromCurrentLocation: true,
+                          );
+                        }),
+                        child: Container(
+                          padding: const EdgeInsets.all( Dimensions.paddingSizeSmall),
+                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(50), color: Colors.white, boxShadow: [
+                            BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 5, offset: const Offset(0, 2)),
+                          ]),
+                          child: Icon(Icons.my_location_outlined, color: Theme.of(context).primaryColor, size: 25),
+                        ),
+                      ),
+                    ),
+
+                    // Show delivery person tracking details when order is accepted
+                    if (track.orderStatus == 'accepted' || track.orderStatus == 'confirmed' || track.orderStatus == 'processing' || 
+                        track.orderStatus == 'handover' || track.orderStatus == 'picked_up' || track.orderStatus == 'delivered')
+                      Positioned(
+                        bottom: Dimensions.paddingSizeSmall, left: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeSmall,
+                        child: TrackDetailsViewWidget(status: track.orderStatus, track: track, showChatPermission: showChatPermission, callback: () async{
+                          _timer?.cancel();
+                          await Get.toNamed(RouteHelper.getChatRoute(
+                            notificationBody: NotificationBodyModel(deliverymanId: track!.deliveryMan!.id, orderId: int.parse(widget.orderID!)),
+                            user: User(id: track.deliveryMan!.id, fName: track.deliveryMan!.fName, lName: track.deliveryMan!.lName, imageFullUrl: track.deliveryMan!.imageFullUrl),
+                          ));
+                          _startApiCall();
+                        }),
+                      ),
+
+                  ]))),
                 ),
               ),
-
-              _isLoading ? const Center(child: CircularProgressIndicator()) : const SizedBox(),
-
-              Positioned(
-                top: Dimensions.paddingSizeSmall, left: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeSmall,
-                child: TrackingStepperWidget(status: track.orderStatus, takeAway: track.orderType == 'take_away'),
-              ),
-
-              Positioned(
-                right: 15, bottom: track.orderType != 'take_away' && track.deliveryMan == null ? 150 : 220,
-                child: InkWell(
-                  onTap: () => _checkPermission(() async {
-                    AddressModel address = await Get.find<LocationController>().getCurrentLocation(false, mapController: _controller);
-                    setMarker(
-                      track!.orderType == 'parcel' ? Store(latitude: track.receiverDetails!.latitude, longitude: track.receiverDetails!.longitude,
-                          address: track.receiverDetails!.address, name: track.receiverDetails!.contactPersonName) : track.store, track.deliveryMan,
-                      track.orderType == 'take_away' ? Get.find<LocationController>().position.latitude == 0 ? track.deliveryAddress : AddressModel(
-                        latitude: Get.find<LocationController>().position.latitude.toString(),
-                        longitude: Get.find<LocationController>().position.longitude.toString(),
-                        address: Get.find<LocationController>().address,
-                      ) : track.deliveryAddress, track.orderType == 'take_away', track.orderType == 'parcel', track.moduleType == 'food',
-                      currentAddress: address, fromCurrentLocation: true,
-                    );
-                  }),
-                  child: Container(
-                    padding: const EdgeInsets.all( Dimensions.paddingSizeSmall),
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(50), color: Colors.white),
-                    child: Icon(Icons.my_location_outlined, color: Theme.of(context).primaryColor, size: 25),
-                  ),
-                ),
-              ),
-
-              Positioned(
-                bottom: Dimensions.paddingSizeSmall, left: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeSmall,
-                child: TrackDetailsViewWidget(status: track.orderStatus, track: track, showChatPermission: showChatPermission, callback: () async{
-                  _timer?.cancel();
-                  await Get.toNamed(RouteHelper.getChatRoute(
-                    notificationBody: NotificationBodyModel(deliverymanId: track!.deliveryMan!.id, orderId: int.parse(widget.orderID!)),
-                    user: User(id: track.deliveryMan!.id, fName: track.deliveryMan!.fName, lName: track.deliveryMan!.lName, imageFullUrl: track.deliveryMan!.imageFullUrl),
-                  ));
-                  _startApiCall();
-                }),
-              ),
-
-            ]))),
-          ),
-        ) : const Center(child: CircularProgressIndicator());
+            ),
+            ],
+          ) : const Center(child: CircularProgressIndicator());
       }),
     );
   }

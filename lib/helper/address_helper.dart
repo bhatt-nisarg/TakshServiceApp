@@ -14,7 +14,8 @@ class AddressHelper {
     String userAddress = jsonEncode(address.toJson());
     Get.find<ApiClient>().updateHeader(
       sharedPreferences.getString(AppConstants.token),
-      address.zoneIds,[],
+      address.zoneIds,
+      address.areaIds,
       sharedPreferences.getString(AppConstants.languageCode),
       Get.find<SplashController>().module?.id,
       address.latitude,

@@ -27,6 +27,7 @@ import 'package:sixam_mart/common/widgets/custom_app_bar.dart';
 import 'package:sixam_mart/common/widgets/custom_button.dart';
 import 'package:sixam_mart/common/widgets/custom_dropdown.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
+import 'package:sixam_mart/common/widgets/custom_text_field.dart';
 import 'package:sixam_mart/common/widgets/footer_view.dart';
 import 'package:sixam_mart/common/widgets/menu_drawer.dart';
 import 'package:sixam_mart/common/widgets/not_logged_in_screen.dart';
@@ -173,7 +174,8 @@ class CheckoutScreenState extends State<CheckoutScreen> {
 
     return Scaffold(
       appBar: CustomAppBar(title: 'checkout'.tr),
-      endDrawer: const MenuDrawer(),endDrawerEnableOpenDragGesture: false,
+      endDrawer: const MenuDrawer(),
+      endDrawerEnableOpenDragGesture: false,
       body: guestCheckoutPermission || AuthHelper.isLoggedIn() ? GetBuilder<CheckoutController>(builder: (checkoutController) {
 
         List<DropdownItem<int>> addressList = _getDropdownAddressList(context: context, addressList: Get.find<AddressController>().addressList, store: checkoutController.store);
@@ -381,10 +383,26 @@ class CheckoutScreenState extends State<CheckoutScreen> {
       alignment: Alignment.center,
       padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeLarge),
       child: SafeArea(
-        child: CustomButton(
-          isLoading: checkoutController.isLoading,
-          buttonText: 'place_order'.tr,
-          onPressed: checkoutController.acceptTerms ? () {
+        child: Column(
+          children: [
+            // Edit Button
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton.icon(
+                  onPressed: () {
+                    _showEditDialog(checkoutController);
+                  },
+                  icon: const Icon(Icons.edit, size: 18),
+                  label: Text('edit'.tr, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall)),
+                ),
+              ],
+            ),
+            // Place Order Button
+            CustomButton(
+              isLoading: checkoutController.isLoading,
+              buttonText: 'place_order'.tr,
+              onPressed: checkoutController.acceptTerms ? () {
           bool isAvailable = true;
           DateTime scheduleStartDate = DateTime.now();
           DateTime scheduleEndDate = DateTime.now();
@@ -465,7 +483,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                   ? 'restaurant_is_closed'.tr : 'store_is_closed'.tr);
             }
           }else if (!isAvailable) {
-            showCustomSnackBar('one_or_more_products_are_not_available_for_this_selected_time'.tr);
+            showCustomSnackBar( 'one_or_more_products_are_not_available_for_this_selected_time'.tr);
           }else if (checkoutController.orderType != 'take_away' && checkoutController.distance == -1 && deliveryCharge == -1) {
             showCustomSnackBar('delivery_fee_not_set_yet'.tr);
           }else if (widget.storeId != null && checkoutController.pickedPrescriptions.isEmpty) {
@@ -573,7 +591,79 @@ class CheckoutScreenState extends State<CheckoutScreen> {
             }
 
           }
-        } : null),
+        } : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showEditDialog(CheckoutController checkoutController) {
+    final TextEditingController addressController = TextEditingController(
+      text: AddressHelper.getUserAddressFromSharedPref()?.address ?? '',
+    );
+    final TextEditingController phoneController = TextEditingController(
+      text: AddressHelper.getUserAddressFromSharedPref()?.contactPersonNumber ?? 
+            (AuthHelper.isLoggedIn() ? Get.find<ProfileController>().userInfoModel?.phone ?? '' : ''),
+    );
+
+    Get.dialog(
+      Dialog(
+        child: Container(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('edit_address_and_phone'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
+              const SizedBox(height: Dimensions.paddingSizeLarge),
+              
+              CustomTextField(
+                labelText: 'address'.tr,
+                titleText: 'write_address'.tr,
+                inputType: TextInputType.streetAddress,
+                controller: addressController,
+              ),
+              const SizedBox(height: Dimensions.paddingSizeLarge),
+              
+              CustomTextField(
+                labelText: 'contact_person_number'.tr,
+                titleText: 'write_contact_number'.tr,
+                inputType: TextInputType.phone,
+                controller: phoneController,
+              ),
+              const SizedBox(height: Dimensions.paddingSizeLarge),
+              
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () => Get.back(),
+                    child: Text('cancel'.tr),
+                  ),
+                  const SizedBox(width: Dimensions.paddingSizeSmall),
+                  CustomButton(
+                    buttonText: 'save'.tr,
+                    width: 100,
+                    onPressed: () async {
+                      // Update address and phone
+                      AddressModel? currentAddress = AddressHelper.getUserAddressFromSharedPref();
+                      if (currentAddress != null) {
+                        currentAddress.address = addressController.text.trim();
+                        currentAddress.contactPersonNumber = phoneController.text.trim();
+                        await AddressHelper.saveUserAddressInSharedPref(currentAddress);
+                        checkoutController.update();
+                      }
+                      Get.back();
+                      showCustomSnackBar('updated_successfully'.tr);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -67,14 +67,14 @@ class ApiClient extends GetxService {
 
   Map<String, String> getHeader() => _mainHeaders;
 
-  Future<Response> getData(String uri, {Map<String, dynamic>? query, Map<String, String>? headers, bool handleError = true}) async {
+  Future<Response> getData(String uri, {Map<String, dynamic>? query, Map<String, String>? headers, bool handleError = true, bool minimalHeadersOnWeb = false}) async {
     try {
       if (kDebugMode) {
         print('====> API Call: $uri\nHeader: ${headers ?? _mainHeaders}');
       }
       http.Response response = await http.get(
         Uri.parse(appBaseUrl+uri),
-        headers: headers ?? _mainHeaders,
+        headers: _prepareHeaders(headers, minimalHeadersOnWeb: minimalHeadersOnWeb),
       ).timeout(Duration(seconds: timeoutInSeconds));
       return handleResponse(response, uri, handleError);
     } catch (e) {
@@ -94,7 +94,7 @@ class ApiClient extends GetxService {
       http.Response response = await http.post(
         Uri.parse(appBaseUrl+uri),
         body: jsonEncode(body),
-        headers: headers ?? _mainHeaders,
+        headers: _prepareHeaders(headers),
       ).timeout(Duration(seconds: timeout ?? timeoutInSeconds));
       return handleResponse(response, uri, handleError);
     } catch (e) {
@@ -109,7 +109,7 @@ class ApiClient extends GetxService {
         print('====> API Body: $body with ${multipartBody.length} picture');
       }
       http.MultipartRequest request = http.MultipartRequest('POST', Uri.parse(appBaseUrl+uri));
-      request.headers.addAll(headers ?? _mainHeaders);
+      request.headers.addAll(_prepareHeaders(headers));
       for(MultipartBody multipart in multipartBody) {
         if(multipart.file != null) {
           Uint8List list = await multipart.file!.readAsBytes();
@@ -142,7 +142,7 @@ class ApiClient extends GetxService {
       http.Response response = await http.put(
         Uri.parse(appBaseUrl+uri),
         body: jsonEncode(body),
-        headers: headers ?? _mainHeaders,
+        headers: _prepareHeaders(headers),
       ).timeout(Duration(seconds: timeoutInSeconds));
       return handleResponse(response, uri, handleError);
     } catch (e) {
@@ -157,7 +157,7 @@ class ApiClient extends GetxService {
       }
       http.Response response = await http.delete(
         Uri.parse(appBaseUrl+uri),
-        headers: headers ?? _mainHeaders,
+        headers: _prepareHeaders(headers),
       ).timeout(Duration(seconds: timeoutInSeconds));
       return handleResponse(response, uri, handleError);
     } catch (e) {
@@ -201,6 +201,27 @@ class ApiClient extends GetxService {
     } else {
       return response0;
     }
+  }
+
+  Map<String, String> _prepareHeaders(Map<String, String>? headers, {bool minimalHeadersOnWeb = false}) {
+    Map<String, String> preparedHeaders = Map<String, String>.from(headers ?? _mainHeaders);
+    preparedHeaders.removeWhere((key, value) => value.trim().isEmpty || value.trim() == 'null');
+
+    String? authorization = preparedHeaders['Authorization'];
+    if(authorization == null || authorization.trim().isEmpty || authorization.trim() == 'Bearer null' || authorization.trim() == 'Bearer') {
+      preparedHeaders.remove('Authorization');
+    }
+
+    if(minimalHeadersOnWeb && GetPlatform.isWeb) {
+      preparedHeaders.remove('Content-Type');
+      preparedHeaders.remove(AppConstants.zoneId);
+      preparedHeaders.remove(AppConstants.localizationKey);
+      preparedHeaders.remove(AppConstants.latitude);
+      preparedHeaders.remove(AppConstants.longitude);
+      preparedHeaders.remove(AppConstants.moduleId);
+    }
+
+    return preparedHeaders;
   }
 }
 

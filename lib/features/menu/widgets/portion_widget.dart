@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 class PortionWidget extends StatelessWidget {
-  final String icon;
+  final dynamic icon; // Can be String (image path) or IconData
   final String title;
   final bool hideDivider;
   final String route;
@@ -19,7 +19,9 @@ class PortionWidget extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
         child: Column(children: [
           Row(children: [
-            Image.asset(icon, height: 16, width: 16),
+            icon is IconData 
+              ? Icon(icon, size: 16, color: Theme.of(context).textTheme.bodyLarge?.color)
+              : Image.asset(icon as String, height: 16, width: 16),
             const SizedBox(width: Dimensions.paddingSizeSmall),
 
             Expanded(child: Text(title, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault))),

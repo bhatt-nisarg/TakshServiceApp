@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/rendering.dart';
-import 'package:sixam_mart/common/controllers/theme_controller.dart';
 import 'package:sixam_mart/features/banner/controllers/banner_controller.dart';
 import 'package:sixam_mart/features/brands/controllers/brands_controller.dart';
 import 'package:sixam_mart/features/home/controllers/advertisement_controller.dart';
@@ -45,7 +44,11 @@ import 'package:sixam_mart/features/home/screens/web_new_home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/features/home/widgets/module_view.dart';
+import 'package:sixam_mart/features/home/widgets/category_view.dart';
+import 'package:sixam_mart/features/home/widgets/category_tab_widget.dart';
 import 'package:sixam_mart/features/parcel/screens/parcel_category_screen.dart';
+import 'package:sixam_mart/features/location/screens/pick_map_screen.dart';
+import 'package:sixam_mart/features/address/domain/models/address_model.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -117,8 +120,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final ScrollController _scrollController = ScrollController();
-  bool searchBgShow = false;
   final GlobalKey _headerKey = GlobalKey();
+  String? _selectedButton; // '30mins', '1day', or 'services'
 
   @override
   void initState() {
@@ -184,9 +187,199 @@ class _HomeScreenState extends State<HomeScreen> {
     ).then((value) => Get.find<SplashController>().saveReferBottomSheetStatus(false));
   }
 
+  void _showOneDayDeliveryOptions() {
+    showModalBottomSheet(
+      isScrollControlled: true,
+      useRootNavigator: true,
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(Dimensions.radiusExtraLarge),
+          topRight: Radius.circular(Dimensions.radiusExtraLarge),
+        ),
+      ),
+      builder: (context) {
+        return Container(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: Dimensions.paddingSizeLarge),
+              Text(
+                'Choose Delivery Option',
+                style: robotoBold.copyWith(
+                  fontSize: Dimensions.fontSizeLarge,
+                ),
+              ),
+              const SizedBox(height: Dimensions.paddingSizeLarge),
+              InkWell(
+                onTap: () {
+                  Get.back();
+                  _handlePickupLocation();
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                    border: Border.all(color: Colors.grey[300]!),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.location_on, color: Theme.of(context).primaryColor, size: 28),
+                      const SizedBox(width: Dimensions.paddingSizeDefault),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Pickup Location',
+                              style: robotoBold.copyWith(
+                                fontSize: Dimensions.fontSizeDefault,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Select location from map',
+                              style: robotoRegular.copyWith(
+                                fontSize: Dimensions.fontSizeSmall,
+                                color: Colors.grey[600],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey[400]),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: Dimensions.paddingSizeDefault),
+              InkWell(
+                onTap: () {
+                  Get.back();
+                  _handleManualAddress();
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                    border: Border.all(color: Colors.grey[300]!),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.edit_location_alt, color: Theme.of(context).primaryColor, size: 28),
+                      const SizedBox(width: Dimensions.paddingSizeDefault),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Add Address Manually',
+                              style: robotoBold.copyWith(
+                                fontSize: Dimensions.fontSizeDefault,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Enter address details manually',
+                              style: robotoRegular.copyWith(
+                                fontSize: Dimensions.fontSizeSmall,
+                                color: Colors.grey[600],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey[400]),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(height: MediaQuery.of(context).viewInsets.bottom + Dimensions.paddingSizeDefault),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _handlePickupLocation() {
+    Get.find<LocationController>().checkPermission(() async {
+      if (ResponsiveHelper.isDesktop(context)) {
+        showGeneralDialog(
+          context: context,
+          pageBuilder: (_, __, ___) {
+            return SizedBox(
+              height: 300,
+              width: 300,
+              child: PickMapScreen(
+                fromSignUp: false,
+                canRoute: false,
+                fromAddAddress: false,
+                route: 'home',
+                onPicked: (AddressModel address) {
+                  _saveAddressAndNavigate(address);
+                },
+              ),
+            );
+          },
+        );
+      } else {
+        Get.toNamed(
+          RouteHelper.getPickMapRoute('home', false),
+          arguments: PickMapScreen(
+            fromSignUp: false,
+            fromAddAddress: false,
+            canRoute: false,
+            route: 'home',
+            onPicked: (AddressModel address) {
+              _saveAddressAndNavigate(address);
+            },
+          ),
+        );
+      }
+    });
+  }
+
+  void _handleManualAddress() {
+    Get.toNamed(
+      RouteHelper.getAddAddressRoute(
+        false,
+        false,
+        AddressHelper.getUserAddressFromSharedPref()?.zoneId ?? 0,
+      ),
+    )?.then((value) {
+      // After adding address, navigate back to home
+      Get.offAllNamed(RouteHelper.getMainRoute('home'));
+    });
+  }
+
+  void _saveAddressAndNavigate(AddressModel address) {
+    Get.find<LocationController>().saveAddressAndNavigate(
+      address,
+      false,
+      'home',
+      false,
+      ResponsiveHelper.isDesktop(context),
+    );
+    // Navigate back to home after saving address
+    Get.offAllNamed(RouteHelper.getMainRoute('home'));
+  }
+
   Future<void> loadTaxiApis() async{
-   await Get.find<TaxiHomeController>().getTaxiBannerList(true);
-   await Get.find<TaxiHomeController>().getTopRatedCarList(1, true);
+    await Get.find<TaxiHomeController>().getTaxiBannerList(true);
+    await Get.find<TaxiHomeController>().getTopRatedCarList(1, true);
     if (AuthHelper.isLoggedIn()) {
       await Get.find<AddressController>().getAddressList();
       await Get.find<TaxiHomeController>().getTaxiCouponList(true);
@@ -208,8 +401,28 @@ class _HomeScreenState extends State<HomeScreen> {
       bool isShop = splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.ecommerce;
       bool isGrocery = splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.grocery;
       bool isTaxi = splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.taxi;
+      bool canSwitchModule = splashController.module != null && splashController.configModel!.module == null && splashController.moduleList != null && splashController.moduleList!.length != 1;
 
       return GetBuilder<HomeController>(builder: (homeController) {
+        final theme = Theme.of(context);
+        final bool isDarkTheme = theme.brightness == Brightness.dark;
+        // Use orange from light theme (0xFFea8300) and green from dark theme (0xFF118244)
+        const Color lightThemeOrange = Color(0xFFea8300);
+        const Color darkThemeGreen = Color(0xFF118244);
+        // Solid background color (no gradient) - darker for light theme, lighter for dark theme
+        final Color quickActionsBackgroundColor = isDarkTheme 
+            ? darkThemeGreen.withOpacity(0.75) // More lighter green for dark theme
+            : const Color(0xFFFFD0A0); // Darker orange for light theme
+        final Color heroForeground = Colors.black87;
+        final Color heroMutedForeground = Colors.black54;
+        final Color quickActionsBorder = Colors.black.withOpacity(0.08);
+        final Color heroIconBackground = Colors.white.withOpacity(isDarkTheme ? 0.15 : 0.25);
+        final Color searchFieldColor = isDarkTheme
+            ? theme.colorScheme.surface.withOpacity(0.9)
+            : Colors.white;
+        final Color searchFieldBorder = Colors.black.withOpacity(0.05);
+        final Color heroShadowColor = Colors.black.withOpacity(isDarkTheme ? 0.35 : 0.18);
+
         return Scaffold(
           appBar: ResponsiveHelper.isDesktop(context) ? const WebMenuBar() : null,
           endDrawer: const MenuDrawer(),
@@ -270,111 +483,276 @@ class _HomeScreenState extends State<HomeScreen> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
 
-                  /// App Bar
-                  SliverAppBar(
-                    floating: true,
-                    elevation: 0,
-                    automaticallyImplyLeading: false,
-                    surfaceTintColor: Theme.of(context).colorScheme.surface,
-                    backgroundColor: ResponsiveHelper.isDesktop(context) ? Colors.transparent : Theme.of(context).colorScheme.surface,
-                    title: Center(child: Container(
-                      width: Dimensions.webMaxWidth, height: Get.find<LocalizationController>().isLtr ? 60 : 70, color: Theme.of(context).colorScheme.surface,
-                      child: Row(children: [
-                        (splashController.module != null && splashController.configModel!.module == null && splashController.moduleList != null && splashController.moduleList!.length != 1) ? InkWell(
-                          onTap: () {
-                            splashController.removeModule();
-                            Get.find<StoreController>().resetStoreData();
-                          },
-                          child: Image.asset(Images.moduleIcon, height: 25, width: 25, color: Theme.of(context).textTheme.bodyLarge!.color),
-                        ) : const SizedBox(),
-                        SizedBox(width: (splashController.module != null && splashController.configModel!.module == null && splashController.moduleList != null && splashController.moduleList!.length != 1) ? Dimensions.paddingSizeSmall : 0),
-
-                        Expanded(child: InkWell(
-                          onTap: () => Get.find<LocationController>().navigateToLocationScreen('home'),
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                              vertical: Dimensions.paddingSizeSmall,
-                              horizontal: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeSmall : 0,
-                            ),
-                            child: GetBuilder<LocationController>(builder: (locationController) {
-                              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text(
-                                  AuthHelper.isLoggedIn() ? AddressHelper.getUserAddressFromSharedPref()!.addressType!.tr : 'your_location'.tr,
-                                  style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color, fontSize: Dimensions.fontSizeDefault),
-                                  maxLines: 1, overflow: TextOverflow.ellipsis,
-                                ),
-
-                                Row(children: [
-                                  Flexible(
-                                    child: Text(
-                                      AddressHelper.getUserAddressFromSharedPref()!.address!,
-                                      style: robotoRegular.copyWith(color: Theme.of(context).disabledColor, fontSize: Dimensions.fontSizeSmall),
-                                      maxLines: 1, overflow: TextOverflow.ellipsis,
+                  /// Location & Quick Actions
+                  SliverToBoxAdapter(
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: isDarkTheme
+                              ? [
+                                  darkThemeGreen.withOpacity(0.9),
+                                  Colors.white.withOpacity(0.3),
+                                  darkThemeGreen.withOpacity(0.75),
+                                ]
+                              : [
+                                  const Color(0xFFea8300), // Orange on top-left
+                                  Colors.white, // White in center
+                                  const Color(0xFF118244), // Green on bottom-right
+                                ],
+                          stops: const [0.0, 0.5, 1.0], // Orange at 0%, White at 50%, Green at 100%
+                        ),
+                        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+                      ),
+                      child: Column(
+                        children: [
+                          // Top row: Logo (left), Location (middle), Notification (right)
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if(canSwitchModule)
+                                  InkWell(
+                                    onTap: () {
+                                      splashController.removeModule();
+                                      Get.find<StoreController>().resetStoreData();
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
+                                      child: Image.asset(
+                                        Images.moduleIcon,
+                                        height: 30,
+                                        width: 30,
+                                        color: heroForeground,
+                                      ),
                                     ),
                                   ),
-
-                                  Icon(Icons.expand_more, color: Theme.of(context).disabledColor, size: 18),
-
-                                ]),
-
-                              ]);
-                            }),
-                          ),
-                        )),
-                        InkWell(
-                          child: GetBuilder<NotificationController>(builder: (notificationController) {
-                            return Stack(children: [
-                              Icon(CupertinoIcons.bell, size: 25, color: Theme.of(context).textTheme.bodyLarge!.color),
-                              notificationController.hasNotification ? Positioned(top: 0, right: 0, child: Container(
-                                height: 10, width: 10, decoration: BoxDecoration(
-                                color: Theme.of(context).primaryColor, shape: BoxShape.circle,
-                                border: Border.all(width: 1, color: Theme.of(context).cardColor),
-                              ),
-                              )) : const SizedBox(),
-                            ]);
-                          }),
-                          onTap: () => Get.toNamed(RouteHelper.getNotificationRoute()),
-                        ),
-                      ]),
-                    )),
-                    actions: const [SizedBox()],
-                  ),
-
-                  /// Search Button
-                  !showMobileModule && !isTaxi ? SliverPersistentHeader(
-                    pinned: true,
-                    delegate: SliverDelegate(callback: (val){}, child: Center(child: Container(
-                      height: 50, width: Dimensions.webMaxWidth,
-                      color: searchBgShow ? Get.find<ThemeController>().darkTheme ? Theme.of(context).colorScheme.surface : Theme.of(context).cardColor : null,
-                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                      child: isTaxi? Container(color: Theme.of(context).primaryColor): InkWell(
-                        onTap: () => Get.toNamed(RouteHelper.getSearchRoute()),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                          margin: const EdgeInsets.symmetric(vertical: 3),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha: 0.2), width: 1),
-                            borderRadius: BorderRadius.circular(25),
-                            boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
-                          ),
-                          child: Row(children: [
-                            Icon(
-                              CupertinoIcons.search, size: 25,
-                              color: Theme.of(context).primaryColor,
+                                // Logo - 70%
+                                Expanded(
+                                  flex: 7,
+                                  child: InkWell(
+                                    onTap: () {
+                                      // Optional: Add logo tap action if needed
+                                    },
+                                    borderRadius: BorderRadius.circular(30),
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(
+                                          left: 0,
+                                          right: Dimensions.paddingSizeSmall,
+                                          top: Dimensions.paddingSizeExtraSmall,
+                                          bottom: Dimensions.paddingSizeExtraSmall,
+                                        ),
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                                          child: Image.asset(
+                                            Images.logo,
+                                            height: 75,
+                                            fit: BoxFit.fitWidth,
+                                            alignment: Alignment.centerLeft,
+                                          ),
+                                        ),
+                                      ),
+                                  ),
+                                ),
+                                const SizedBox(width: Dimensions.paddingSizeSmall),
+                                // Location info - 20%
+                                Expanded(
+                                  flex: 2,
+                                  child: InkWell(
+                                    onTap: () => Get.find<LocationController>().navigateToLocationScreen('home'),
+                                    child: GetBuilder<LocationController>(builder: (_) {
+                                      final userAddress = AddressHelper.getUserAddressFromSharedPref();
+                                      return Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Your Location',
+                                            style: robotoBold.copyWith(
+                                              fontSize: Dimensions.fontSizeLarge,
+                                              color: heroForeground,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Row(
+                                            children: [
+                                              Icon(
+                                                Icons.location_pin,
+                                                size: 16,
+                                                color: heroForeground,
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Expanded(
+                                                child: Text(
+                                                  userAddress?.address ?? 'Unknown Location Found',
+                                                  style: robotoRegular.copyWith(
+                                                    fontSize: Dimensions.fontSizeSmall,
+                                                    color: heroMutedForeground,
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      );
+                                    }),
+                                  ),
+                                ),
+                                const SizedBox(width: Dimensions.paddingSizeSmall),
+                                // Notification - 10%
+                                Expanded(
+                                  flex: 1,
+                                  child: InkWell(
+                                    onTap: () => Get.toNamed(RouteHelper.getNotificationRoute()),
+                                    borderRadius: BorderRadius.circular(30),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
+                                      child: GetBuilder<NotificationController>(builder: (notificationController) {
+                                        return Stack(
+                                          clipBehavior: Clip.none,
+                                          children: [
+                                            Icon(
+                                              CupertinoIcons.bell,
+                                              size: 26,
+                                              color: heroForeground,
+                                            ),
+                                            if(notificationController.hasNotification)
+                                              Positioned(
+                                                right: -2,
+                                                top: -2,
+                                                child: Container(
+                                                  height: 10,
+                                                  width: 10,
+                                                  decoration: BoxDecoration(
+                                                    color: heroForeground,
+                                                    shape: BoxShape.circle,
+                                                    border: Border.all(color: quickActionsBorder, width: 1),
+                                                  ),
+                                                ),
+                                              ),
+                                          ],
+                                        );
+                                      }),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                            Expanded(child: Text(
-                              Get.find<SplashController>().configModel!.moduleConfig!.module!.showRestaurantText! ? 'search_food_or_restaurant'.tr : 'search_item_or_store'.tr,
-                              style: robotoRegular.copyWith(
-                                fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor,
+                            const SizedBox(height: Dimensions.paddingSizeSmall),
+                            // Middle row: Full-width search bar
+                            InkWell(
+                              onTap: () => Get.toNamed(RouteHelper.getSearchRoute()),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: Dimensions.paddingSizeDefault,
+                                  vertical: Dimensions.paddingSizeSmall,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: searchFieldColor,
+                                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                                  border: Border.all(color: searchFieldBorder),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: theme.shadowColor,
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      CupertinoIcons.search,
+                                      size: 18,
+                                      color: Colors.black,
+                                    ),
+                                    const SizedBox(width: Dimensions.paddingSizeSmall),
+                                    Expanded(
+                                      child: Text(
+                                        'Search your desired items or stores',
+                                        style: robotoRegular.copyWith(
+                                          fontSize: Dimensions.fontSizeSmall,
+                                          color: Theme.of(context).hintColor,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            )),
-                          ]),
-                        ),
+                            ),
+                            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: SizedBox(
+                                    height: 60,
+                                    child: InkWell(
+                                      onTap: () {
+                                        setState(() {
+                                          _selectedButton = '30mins';
+                                        });
+                                        Get.toNamed(RouteHelper.getThirtyMinuteAddressRoute());
+                                      },
+                                      child: _InfoPill(
+                                        icon: Icons.bolt,
+                                        label: '30 Min Delivery',
+                                        isSelected: _selectedButton == '30mins',
+                                        buttonType: '30mins',
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: Dimensions.paddingSizeSmall),
+                                Expanded(
+                                  child: SizedBox(
+                                    height: 60,
+                                    child: InkWell(
+                                      onTap: () {
+                                        setState(() {
+                                          _selectedButton = '1day';
+                                        });
+                                        _showOneDayDeliveryOptions();
+                                      },
+                                      child: _InfoPill(
+                                        icon: Icons.local_shipping,
+                                        label: '1 Day Delivery',
+                                        isSelected: _selectedButton == '1day',
+                                        buttonType: '1day',
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: Dimensions.paddingSizeSmall),
+                                Expanded(
+                                  child: SizedBox(
+                                    height: 60,
+                                    child: InkWell(
+                                      onTap: () {
+                                        setState(() {
+                                          _selectedButton = 'services';
+                                        });
+                                        Get.toNamed(RouteHelper.getServicesRoute());
+                                      },
+                                      child: _InfoPill(
+                                        icon: Icons.design_services_outlined,
+                                        label: 'Services  ',
+                                        isSelected: _selectedButton == 'services',
+                                        buttonType: 'services',
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                        ],
                       ),
-                    ))),
-                  ) : const SliverToBoxAdapter(),
+                    ),
+                  ),
 
                   SliverToBoxAdapter(
                     child: Center(child: SizedBox(
@@ -397,9 +775,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     pinned: true,
                     delegate: SliverDelegate(
                       height: 85,
-                      callback: (val) {
-                        searchBgShow = val;
-                      },
                       child: const AllStoreFilterWidget(),
                     ),
                   ) : const SliverToBoxAdapter(),
@@ -424,26 +799,119 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                     );
-                  }),) : const SizedBox()),
+                  })) : const SizedBox()),
 
                 ],
               ),
             ),
           ),
 
-          floatingActionButton: AuthHelper.isLoggedIn() && homeController.cashBackOfferList != null && homeController.cashBackOfferList!.isNotEmpty ?
-          homeController.showFavButton ? Padding(
-            padding: EdgeInsets.only(bottom: 50.0, right: ResponsiveHelper.isDesktop(context) ? 50 : 0),
-            child: InkWell(
-              onTap: () => Get.dialog(const CashBackDialogWidget()),
-              child: const CashBackLogoWidget(),
-            ),
-          ) : null : null,
+          bottomNavigationBar: !showMobileModule && !isTaxi && !isParcel
+              ? const CategoryTabWidget()
+              : null,
 
         );
       });
     });
   }
+}
+
+class _InfoPill extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color? backgroundColor;
+  final Color? iconColor;
+  final Color? textColor;
+  final bool isSelected;
+  final String? buttonType;
+
+  const _InfoPill({
+    required this.icon, 
+    required this.label,
+    this.backgroundColor,
+    this.iconColor,
+    this.textColor,
+    this.isSelected = false,
+    this.buttonType,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final bool isDarkTheme = theme.brightness == Brightness.dark;
+    final Color searchFieldColor = isDarkTheme
+        ? theme.colorScheme.surface.withOpacity(0.9)
+        : Colors.white;
+    
+    // Determine background color based on selection and button type
+    Color pillBackgroundColor;
+    if (isSelected && buttonType == '30mins') {
+      pillBackgroundColor = const Color(0xFFea8300); // Orange for 30 mins
+    } else if (isSelected && buttonType == 'services') {
+      pillBackgroundColor = const Color(0xFF118244); // Green for services
+    } else {
+      pillBackgroundColor = backgroundColor ?? searchFieldColor; // Default for 1 day or unselected
+    }
+    
+    final bool hasCustomColor = backgroundColor != null || (isSelected && (buttonType == '30mins' || buttonType == 'services'));
+    final Color borderColor = hasCustomColor 
+        ? (isSelected && (buttonType == '30mins' || buttonType == 'services') 
+            ? pillBackgroundColor.withOpacity(0.3)
+            : backgroundColor?.withOpacity(0.3) ?? Colors.black.withOpacity(0.05))
+        : Colors.black.withOpacity(0.05);
+    final Color finalIconColor = iconColor ?? Colors.black;
+    final Color finalTextColor = textColor ?? Colors.black;
+
+    return SizedBox.expand(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+        padding: const EdgeInsets.symmetric(
+          horizontal: Dimensions.paddingSizeSmall,
+          vertical: Dimensions.paddingSizeSmall,
+        ),
+        decoration: BoxDecoration(
+          color: pillBackgroundColor,
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          border: Border.all(color: borderColor),
+          boxShadow: [
+            BoxShadow(
+              color: theme.shadowColor,
+              blurRadius: 10,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Icon(icon, size: 18, color: finalIconColor),
+            SizedBox(width: buttonType == 'services' ? 2 : Dimensions.paddingSizeExtraSmall),
+            Expanded(
+              child: Text(
+                label,
+                style: robotoMedium.copyWith(
+                  fontSize: Dimensions.fontSizeExtraSmall,
+                  color: finalTextColor,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.visible,
+                textAlign: TextAlign.center,
+                softWrap: true,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Color _shiftColor(Color color, double amount) {
+  final HSLColor hsl = HSLColor.fromColor(color);
+  final double lightness = (hsl.lightness + amount).clamp(0.0, 1.0);
+  return hsl.withLightness(lightness).toColor();
 }
 
 class SliverDelegate extends SliverPersistentHeaderDelegate {
@@ -457,7 +925,9 @@ class SliverDelegate extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     isPinned = shrinkOffset == maxExtent /*|| shrinkOffset < maxExtent*/;
-    callback!(isPinned);
+    if(callback != null) {
+      callback!(isPinned);
+    }
     return child;
   }
 
@@ -472,3 +942,4 @@ class SliverDelegate extends SliverPersistentHeaderDelegate {
     return oldDelegate.maxExtent != height || oldDelegate.minExtent != height || child != oldDelegate.child;
   }
 }
+

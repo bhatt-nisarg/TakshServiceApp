@@ -22,6 +22,8 @@ import 'package:sixam_mart/util/styles.dart';
 import 'package:sixam_mart/common/widgets/confirmation_dialog.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/features/menu/widgets/portion_widget.dart';
+import 'package:url_launcher/url_launcher_string.dart';
+import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 
 class MenuScreen extends StatefulWidget {
   const MenuScreen({super.key});
@@ -241,7 +243,29 @@ class _MenuScreenState extends State<MenuScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeDefault),
                     margin: const EdgeInsets.all(Dimensions.paddingSizeDefault),
                     child: Column(children: [
-                      PortionWidget(icon: Images.chatIcon, title: 'live_chat'.tr, route: RouteHelper.getConversationRoute()),
+                      PortionWidget(
+                        icon: Images.chatIcon,
+                        title: 'live_chat'.tr,
+                        route: '',
+                        onTap: () async {
+                          String? phone = Get.find<SplashController>().configModel!.phone;
+                          if (phone != null && phone.isNotEmpty) {
+                            // Remove any non-digit characters
+                            String cleanPhone = phone.replaceAll(RegExp(r'[^\d]'), '');
+                            // WhatsApp URL format: https://wa.me/{phone_number} (without + sign)
+                            String whatsappUrl = 'https://wa.me/$cleanPhone';
+                            if (await canLaunchUrlString(whatsappUrl)) {
+                              launchUrlString(whatsappUrl, mode: LaunchMode.externalApplication);
+                            } else {
+                              showCustomSnackBar('${'can_not_launch'.tr} WhatsApp');
+                            }
+                          } else {
+                            showCustomSnackBar('Phone number not available'.tr);
+                          }
+                        },
+                      ),
+                      PortionWidget(icon: Icons.phone_android, title: 'Create Application'.tr, route: RouteHelper.getCreateApplicationRoute()),
+                      PortionWidget(icon: Icons.language, title: 'Create Website'.tr, route: RouteHelper.getCreateWebsiteRoute()),
                       PortionWidget(icon: Images.helpIcon, title: 'help_and_support'.tr, route: RouteHelper.getSupportRoute()),
                       PortionWidget(icon: Images.aboutIcon, title: 'about_us'.tr, route: RouteHelper.getHtmlRoute('about-us')),
                       PortionWidget(icon: Images.termsIcon, title: 'terms_conditions'.tr, route: RouteHelper.getHtmlRoute('terms-and-condition')),

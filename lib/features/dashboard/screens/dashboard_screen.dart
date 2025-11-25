@@ -33,6 +33,7 @@ import 'package:sixam_mart/features/favourite/screens/favourite_screen.dart';
 import 'package:sixam_mart/features/home/screens/home_screen.dart';
 import 'package:sixam_mart/features/menu/screens/menu_screen.dart';
 import 'package:sixam_mart/features/order/screens/order_screen.dart';
+import 'package:sixam_mart/features/category/controllers/category_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -250,10 +251,20 @@ class DashboardScreenState extends State<DashboardScreen> {
                                           onTap: () => _setPage(0),
                                         ),
                                         BottomNavItemWidget(
-                                          title: isParcel ? 'address'.tr : isTaxi ? 'wishlist'.tr : 'favourite'.tr,
-                                          selectedIcon: isParcel ? Images.addressSelect : Images.favouriteSelect,
-                                          unSelectedIcon: isParcel ? Images.addressUnselect : Images.favouriteUnselect,
-                                          isSelected: _pageIndex == 1, onTap: () => _setPage(1),
+                                          title: isParcel ? 'address'.tr : isTaxi ? 'wishlist'.tr : 'categories'.tr,
+                                          selectedIcon: isParcel ? Images.addressSelect : Icons.category,
+                                          unSelectedIcon: isParcel ? Images.addressUnselect : Icons.category_outlined,
+                                          isSelected: _pageIndex == 1, 
+                                          onTap: () {
+                                            if (isParcel) {
+                                              _setPage(1);
+                                            } else if (isTaxi) {
+                                              _setPage(1);
+                                            } else {
+                                              // Navigate to category page
+                                              Get.toNamed(RouteHelper.getCategoryRoute());
+                                            }
+                                          },
                                         ),
                                         Container(width: size.width * 0.2),
                                         BottomNavItemWidget(

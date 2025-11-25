@@ -3,8 +3,8 @@ import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 
 class BottomNavItemWidget extends StatelessWidget {
-  final String selectedIcon;
-  final String unSelectedIcon;
+  final dynamic selectedIcon;
+  final dynamic unSelectedIcon;
   final String title;
   final Function? onTap;
   final bool isSelected;
@@ -17,10 +17,7 @@ class BottomNavItemWidget extends StatelessWidget {
         onTap: onTap as void Function()?,
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
 
-          Image.asset(
-            isSelected ? selectedIcon : unSelectedIcon, height: 25, width: 25,
-            color: isSelected ? Theme.of(context).primaryColor : Theme.of(context).textTheme.bodyMedium!.color!,
-          ),
+          _buildIcon(context),
 
           SizedBox(height: isSelected ? Dimensions.paddingSizeExtraSmall : Dimensions.paddingSizeSmall),
 
@@ -32,5 +29,23 @@ class BottomNavItemWidget extends StatelessWidget {
         ]),
       ),
     );
+  }
+
+  Widget _buildIcon(BuildContext context) {
+    final icon = isSelected ? selectedIcon : unSelectedIcon;
+    if (icon is IconData) {
+      return Icon(
+        icon,
+        size: 25,
+        color: isSelected ? Theme.of(context).primaryColor : Theme.of(context).textTheme.bodyMedium!.color!,
+      );
+    } else {
+      return Image.asset(
+        icon as String,
+        height: 25,
+        width: 25,
+        color: isSelected ? Theme.of(context).primaryColor : Theme.of(context).textTheme.bodyMedium!.color!,
+      );
+    }
   }
 }

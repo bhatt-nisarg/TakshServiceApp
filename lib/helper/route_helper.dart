@@ -26,6 +26,7 @@ import 'package:sixam_mart/features/auth/screens/sign_in_screen.dart';
 import 'package:sixam_mart/features/auth/screens/sign_up_screen.dart';
 import 'package:sixam_mart/features/auth/screens/store_registration_screen.dart';
 import 'package:sixam_mart/features/category/screens/category_screen.dart';
+import 'package:sixam_mart/features/home/widgets/services_category_view.dart';
 import 'package:sixam_mart/features/location/screens/map_screen.dart';
 import 'package:sixam_mart/features/store/screens/campaign_screen.dart';
 import 'package:sixam_mart/helper/address_helper.dart';
@@ -81,6 +82,9 @@ import 'package:sixam_mart/features/update/screens/update_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/features/wallet/screens/wallet_screen.dart';
+import 'package:sixam_mart/features/menu/screens/create_application_screen.dart';
+import 'package:sixam_mart/features/menu/screens/create_website_screen.dart';
+import 'package:sixam_mart/features/home/screens/thirty_minute_address_screen.dart';
 
 class RouteHelper {
   static const String initial = '/';
@@ -112,6 +116,7 @@ class RouteHelper {
   static const String basicCampaign = '/basic-campaign';
   static const String html = '/html-page';
   static const String categories = '/categories';
+  static const String services = '/services';
   static const String categoryItem = '/category-item';
   static const String popularItems = '/popular-items';
   static const String itemCampaign = '/item-campaign';
@@ -149,6 +154,9 @@ class RouteHelper {
   static const String subscriptionSuccess = '/subscription-success';
   static const String subscriptionPayment = '/subscription-payment';
   static const String newUserSetupScreen = '/new-user-setup-screen';
+  static const String createApplication = '/create-application';
+  static const String createWebsite = '/create-website';
+  static const String thirtyMinuteAddress = '/thirty-minute-address';
 
   // static const String newHome = '/new-home';
   // static const String taxiModuleLocation = '/texi-module-location';
@@ -242,6 +250,7 @@ class RouteHelper {
   }
   static String getHtmlRoute(String page) => '$html?page=$page';
   static String getCategoryRoute() => categories;
+  static String getServicesRoute() => services;
   static String getCategoryItemRoute(int? id, String name) {
     List<int> encoded = utf8.encode(name);
     String data = base64Encode(encoded);
@@ -254,6 +263,7 @@ class RouteHelper {
   static String getUpdateRoute(bool isUpdate) => '$update?update=${isUpdate.toString()}';
   static String getCartRoute() => cart;
   static String getAddAddressRoute(bool fromCheckout, bool fromRide, int? zoneId, {bool isNavbar = false}) => '$addAddress?page=${fromCheckout ? 'checkout' : 'address'}&ride=$fromRide&zone_id=$zoneId&navbar=$isNavbar';
+  static String getThirtyMinuteAddressRoute() => thirtyMinuteAddress;
   static String getEditAddressRoute(AddressModel? address, {bool fromGuest = false}) {
     String data = 'null';
     if(address != null) {
@@ -327,6 +337,8 @@ class RouteHelper {
   static String getNewUserSetupScreen({required String name, required String loginType, required String? phone, required String? email}) {
     return '$newUserSetupScreen?name=$name&login_type=$loginType&phone=$phone&email=$email';
   }
+  static String getCreateApplicationRoute() => createApplication;
+  static String getCreateWebsiteRoute() => createWebsite;
 
   // static String getNewHomeRoute() => newHome;
   // static String getTaxiModuleLocationRoute(String riderType, AddressModel? addressModel) {
@@ -523,6 +535,7 @@ class RouteHelper {
           : Get.parameters['page'] == 'refund-policy' ? HtmlType.refund : HtmlType.aboutUs,
     )),
     GetPage(name: categories, page: () => getRoute(const CategoryScreen())),
+    GetPage(name: services, page: () => getRoute(const ServicesCategoryView())),
     GetPage(name: categoryItem, page: () {
       List<int> decode = base64Decode(Get.parameters['name']!.replaceAll(' ', '+'));
       String data = utf8.decode(decode);
@@ -629,6 +642,9 @@ class RouteHelper {
       phone: Get.parameters['phone'] != '' && Get.parameters['phone'] != 'null' ? Get.parameters['phone']!.replaceAll(' ', '+') : null,
       email: Get.parameters['email'] != '' && Get.parameters['email'] != 'null' ? Get.parameters['email']!.replaceAll(' ', '+') : null,
     )),
+    GetPage(name: createApplication, page: () => const CreateApplicationScreen()),
+    GetPage(name: createWebsite, page: () => const CreateWebsiteScreen()),
+    GetPage(name: thirtyMinuteAddress, page: () => const ThirtyMinuteAddressScreen()),
 
     // GetPage(name: newHome, page: () => getRoute(const TaxiHomeScreen())),
     // GetPage(name: taxiModuleLocation, page: () {
