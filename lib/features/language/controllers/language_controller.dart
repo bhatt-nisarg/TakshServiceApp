@@ -51,7 +51,7 @@ class LocalizationController extends GetxController implements GetxService {
 
   void loadCurrentLanguage() async {
     _locale = languageServiceInterface.getLocaleFromSharedPref();
-    _isLtr = _locale.languageCode != 'ar';
+    _isLtr = true; // All current languages (en, hi, es, bn) are LTR
     _selectedLanguageIndex = languageServiceInterface.setSelectedIndex(AppConstants.languages, _locale);
     _languages = [];
     _languages.addAll(AppConstants.languages);

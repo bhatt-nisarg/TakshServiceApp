@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:sixam_mart/features/rental_module/common/widgets/taxi_cart_widget.dart';
 import 'package:sixam_mart/features/dashboard/widgets/store_registration_success_bottom_sheet.dart';
 import 'package:sixam_mart/features/home/controllers/home_controller.dart';
+import 'package:sixam_mart/features/home/controllers/thirty_minute_delivery_controller.dart';
 import 'package:sixam_mart/features/location/controllers/location_controller.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/order/controllers/order_controller.dart';
@@ -248,7 +249,11 @@ class DashboardScreenState extends State<DashboardScreen> {
                                         BottomNavItemWidget(
                                           title: 'home'.tr, selectedIcon: Images.homeSelect,
                                           unSelectedIcon: Images.homeUnselect, isSelected: _pageIndex == 0,
-                                          onTap: () => _setPage(0),
+                                          onTap: () {
+                                            // Disable 30-minute mode when home is clicked
+                                            Get.find<ThirtyMinuteDeliveryController>().disableMode();
+                                            _setPage(0);
+                                          },
                                         ),
                                         BottomNavItemWidget(
                                           title: isParcel ? 'address'.tr : isTaxi ? 'wishlist'.tr : 'categories'.tr,
@@ -331,6 +336,10 @@ class DashboardScreenState extends State<DashboardScreen> {
     setState(() {
       _pageController!.jumpToPage(pageIndex);
       _pageIndex = pageIndex;
+      // Disable 30-minute mode when home is accessed from bottom nav
+      if (pageIndex == 0) {
+        Get.find<ThirtyMinuteDeliveryController>().disableMode();
+      }
     });
   }
 

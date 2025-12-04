@@ -6,6 +6,8 @@ import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/common/widgets/web_page_title_widget.dart';
+import 'package:sixam_mart/features/support/widgets/call_back_dialog_widget.dart';
+import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 class WebSupportScreen extends StatelessWidget {
@@ -65,15 +67,15 @@ class WebSupportScreen extends StatelessWidget {
 
                                 Expanded(child: customCard(context,
                                   child: element(context,
-                                      image: Images.helpPhone, title: 'call'.tr,
-                                      subTitle: Get.find<SplashController>().configModel!.phone!,
-                                      onTap: () async {
-                                        if (await canLaunchUrlString('tel:${Get.find<SplashController>().configModel!.phone}')) {
-                                          launchUrlString('tel:${Get.find<SplashController>().configModel!.phone}', mode: LaunchMode.externalApplication);
-                                        } else {
-                                          showCustomSnackBar('${'can_not_launch'.tr} ${Get.find<SplashController>().configModel!.phone}');
-                                        }
+                                    image: Images.helpPhone, title: 'call'.tr,
+                                    subTitle: Get.find<SplashController>().configModel!.phone!,
+                                    onTap: () async {
+                                      if (await canLaunchUrlString('tel:${Get.find<SplashController>().configModel!.phone}')) {
+                                        launchUrlString('tel:${Get.find<SplashController>().configModel!.phone}', mode: LaunchMode.externalApplication);
+                                      } else {
+                                        showCustomSnackBar('${'can_not_launch'.tr} ${Get.find<SplashController>().configModel!.phone}');
                                       }
+                                    }
                                   ),
                                 )),
                                 const SizedBox(width: Dimensions.paddingSizeExtremeLarge),
@@ -102,8 +104,19 @@ class WebSupportScreen extends StatelessWidget {
                                     },
                                   ),
                                 )),
-
                                 const SizedBox(width: Dimensions.paddingSizeExtremeLarge),
+
+                                Expanded(child: customCard(context,
+                                  child: element(context,
+                                    title: 'call_me_back'.tr,
+                                    subTitle: 'request_a_call_back'.tr,
+                                    icon: Icons.phone_callback,
+                                    onTap: () {
+                                      Get.dialog(const Dialog(child: CallBackDialogWidget()));
+                                    },
+                                  ),
+                                )),
+
                                 const SizedBox(width: Dimensions.paddingSizeExtremeLarge),
 
                               ])
@@ -153,11 +166,13 @@ class WebSupportScreen extends StatelessWidget {
     );
   }
 
-  Widget element(BuildContext context,{required String image, required String title, required String subTitle, required Function() onTap}){
+  Widget element(BuildContext context,{String? image, required String title, required String subTitle, required Function() onTap, IconData? icon}){
     return InkWell(
       onTap: onTap,
       child: Column( mainAxisAlignment: MainAxisAlignment.center, children: [
-        Image.asset(image, height: 70, width: 70, fit: BoxFit.cover),
+        icon != null 
+          ? Icon(icon, size: 70, color: Theme.of(context).primaryColor)
+          : (image != null && image.isNotEmpty ? Image.asset(image, height: 70, width: 70, fit: BoxFit.cover) : const SizedBox()),
         const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
         Text(title, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault)),

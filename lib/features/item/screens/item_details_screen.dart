@@ -321,57 +321,113 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
                     return Container(
                       width: 1170,
                       padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      child: CustomButton(
-                        isLoading: cartController.isLoading,
-                        buttonText: (Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! && stock! <= 0) ? 'out_of_stock'.tr
-                            : itemController.item!.availableDateStarts != null ? 'order_now'.tr : itemController.cartIndex != -1 ? 'update_in_cart'.tr : 'add_to_cart'.tr,
-                        onPressed: (!Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! || stock! > 0) ?  () async {
-                          if(!Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! || stock! > 0) {
-                            if(itemController.item!.availableDateStarts != null) {
-                              Get.toNamed(RouteHelper.getCheckoutRoute('campaign'), arguments: CheckoutScreen(
-                                storeId: null, fromCart: false, cartList: [cartModel],
-                              ));
-                            }else {
-                              if (cartController.existAnotherStoreItem(cartModel!.item!.storeId, Get.find<SplashController>().module == null ? Get.find<SplashController>().cacheModule!.id : Get.find<SplashController>().module!.id)) {
-                                Get.dialog(ConfirmationDialog(
-                                  icon: Images.warning,
-                                  title: 'are_you_sure_to_reset'.tr,
-                                  description: Get.find<SplashController>().configModel!.moduleConfig!.module!.showRestaurantText!
-                                      ? 'if_you_continue'.tr : 'if_you_continue_without_another_store'.tr,
-                                  onYesPressed: () {
-                                    Get.back();
-                                    cartController.clearCartOnline().then((success) async {
-                                      if(success) {
-                                        await cartController.addToCartOnline(cart!);
-                                        itemController.setExistInCart(widget.item, null);
-                                        showCartSnackBar();
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: CustomButton(
+                              isLoading: cartController.isLoading,
+                              buttonText: (Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! && stock! <= 0) ? 'out_of_stock'.tr
+                                  : itemController.cartIndex != -1 ? 'update_in_cart'.tr : 'add_to_cart'.tr,
+                              onPressed: (!Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! || stock! > 0) ?  () async {
+                                if(!Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! || stock! > 0) {
+                                  if(itemController.item!.availableDateStarts != null) {
+                                    Get.toNamed(RouteHelper.getCheckoutRoute('campaign'), arguments: CheckoutScreen(
+                                      storeId: null, fromCart: false, cartList: [cartModel],
+                                    ));
+                                  }else {
+                                    if (cartController.existAnotherStoreItem(cartModel!.item!.storeId, Get.find<SplashController>().module == null ? Get.find<SplashController>().cacheModule!.id : Get.find<SplashController>().module!.id)) {
+                                      Get.dialog(ConfirmationDialog(
+                                        icon: Images.warning,
+                                        title: 'are_you_sure_to_reset'.tr,
+                                        description: Get.find<SplashController>().configModel!.moduleConfig!.module!.showRestaurantText!
+                                            ? 'if_you_continue'.tr : 'if_you_continue_without_another_store'.tr,
+                                        onYesPressed: () {
+                                          Get.back();
+                                          cartController.clearCartOnline().then((success) async {
+                                            if(success) {
+                                              await cartController.addToCartOnline(cart!);
+                                              itemController.setExistInCart(widget.item, null);
+                                              showCartSnackBar();
+                                            }
+                                          });
+
+                                        },
+                                      ), barrierDismissible: false);
+                                    } else {
+                                      if(itemController.cartIndex == -1) {
+                                        await cartController.addToCartOnline(cart!).then((success) {
+                                          if(success){
+                                            itemController.setExistInCart(widget.item, null);
+                                            showCartSnackBar();
+                                            _key.currentState!.shake();
+                                          }
+                                        });
+                                      } else {
+                                        await cartController.updateCartOnline(cart!).then((success) {
+                                          if(success) {
+                                            showCartSnackBar();
+                                            _key.currentState!.shake();
+                                          }
+                                        });
                                       }
-                                    });
 
-                                  },
-                                ), barrierDismissible: false);
-                              } else {
-                                if(itemController.cartIndex == -1) {
-                                  await cartController.addToCartOnline(cart!).then((success) {
-                                    if(success){
-                                      itemController.setExistInCart(widget.item, null);
-                                      showCartSnackBar();
-                                      _key.currentState!.shake();
                                     }
-                                  });
-                                } else {
-                                  await cartController.updateCartOnline(cart!).then((success) {
-                                    if(success) {
-                                      showCartSnackBar();
-                                      _key.currentState!.shake();
-                                    }
-                                  });
+                                  }
                                 }
-
-                              }
-                            }
-                          }
-                        } : null,
+                              } : null,
+                            ),
+                          ),
+                          const SizedBox(width: Dimensions.paddingSizeSmall),
+                          Expanded(
+                            child: CustomButton(
+                              isLoading: cartController.isLoading,
+                              buttonText: (Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! && stock! <= 0) ? 'out_of_stock'.tr : 'buy_now'.tr,
+                              onPressed: (!Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! || stock! > 0) ? () async {
+                                if(!Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! || stock! > 0) {
+                                  if (cartController.existAnotherStoreItem(cartModel!.item!.storeId, Get.find<SplashController>().module == null ? Get.find<SplashController>().cacheModule!.id : Get.find<SplashController>().module!.id)) {
+                                    Get.dialog(ConfirmationDialog(
+                                      icon: Images.warning,
+                                      title: 'are_you_sure_to_reset'.tr,
+                                      description: Get.find<SplashController>().configModel!.moduleConfig!.module!.showRestaurantText!
+                                          ? 'if_you_continue'.tr : 'if_you_continue_without_another_store'.tr,
+                                      onYesPressed: () {
+                                        Get.back();
+                                        cartController.clearCartOnline().then((success) async {
+                                          if(success) {
+                                            await cartController.addToCartOnline(cart!);
+                                            itemController.setExistInCart(widget.item, null);
+                                            Get.toNamed(RouteHelper.getCheckoutRoute('item'), arguments: CheckoutScreen(
+                                              storeId: cartModel!.item!.storeId, fromCart: false, cartList: [cartModel],
+                                            ));
+                                          }
+                                        });
+                                      },
+                                    ), barrierDismissible: false);
+                                  } else {
+                                    if(itemController.cartIndex == -1) {
+                                      await cartController.addToCartOnline(cart!).then((success) {
+                                        if(success){
+                                          itemController.setExistInCart(widget.item, null);
+                                          Get.toNamed(RouteHelper.getCheckoutRoute('item'), arguments: CheckoutScreen(
+                                            storeId: cartModel!.item!.storeId, fromCart: false, cartList: [cartModel],
+                                          ));
+                                        }
+                                      });
+                                    } else {
+                                      await cartController.updateCartOnline(cart!).then((success) {
+                                        if(success) {
+                                          Get.toNamed(RouteHelper.getCheckoutRoute('item'), arguments: CheckoutScreen(
+                                            storeId: cartModel!.item!.storeId, fromCart: false, cartList: [cartModel],
+                                          ));
+                                        }
+                                      });
+                                    }
+                                  }
+                                }
+                              } : null,
+                            ),
+                          ),
+                        ],
                       ),
                     );
                   }

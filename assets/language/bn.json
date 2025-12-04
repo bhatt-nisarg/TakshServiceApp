@@ -1497,5 +1497,6 @@
   "are_you_sure_you_want_to_update_trip_duration_to": "আপনি কি নিশ্চিত যে আপনি ভ্রমণের সময়কাল আপডেট করতে চান?",
   "your_cart_has_been_cleared_as_the_selected_zone_does_not_support_the_previous_pickup_point": "আপনার কার্ট খালি করা হয়েছে কারণ নির্বাচিত অঞ্চল পূর্বের পিকআপ পয়েন্ট সমর্থন করে না।",
   "you_cant_add_more_than": "আপনি এর চেয়ে বেশি যোগ করতে পারবেন না",
-  "quantities_of_this_vehicle": "এই যানবাহনের পরিমাণ"
+  "quantities_of_this_vehicle": "এই যানবাহনের পরিমাণ",
+  "buy_now": "এখনই কিনুন"
 }

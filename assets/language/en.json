@@ -1507,5 +1507,6 @@
   "Max" : "Max",
   "discount_is_applicable" : "discount is applicable",
   "you_got" : "You got",
-  "additional_discount" : "additional discount"
+  "additional_discount" : "additional discount",
+  "buy_now": "Buy Now"
 }

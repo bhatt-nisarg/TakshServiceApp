@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/custom_app_bar.dart';
 import 'package:sixam_mart/common/widgets/custom_button.dart';
 import 'package:sixam_mart/features/address/domain/models/address_model.dart';
+import 'package:sixam_mart/features/home/controllers/thirty_minute_delivery_controller.dart';
 import 'package:sixam_mart/features/location/controllers/location_controller.dart';
 import 'package:sixam_mart/features/location/screens/pick_map_screen.dart';
 import 'package:sixam_mart/helper/address_helper.dart';
@@ -115,6 +116,8 @@ class ThirtyMinuteAddressScreen extends StatelessWidget {
     )?.then((value) {
       // After adding address, navigate back to home
       Get.offAllNamed(RouteHelper.getMainRoute('home'));
+      Get.find<ThirtyMinuteDeliveryController>()
+          .setAddressIfAvailable(AddressHelper.getUserAddressFromSharedPref());
     });
   }
 
@@ -128,6 +131,7 @@ class ThirtyMinuteAddressScreen extends StatelessWidget {
     );
     // Navigate back to home after saving address
     Get.offAllNamed(RouteHelper.getMainRoute('home'));
+    Get.find<ThirtyMinuteDeliveryController>().enableMode(address);
   }
 }
 

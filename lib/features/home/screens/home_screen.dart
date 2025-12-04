@@ -4,6 +4,7 @@ import 'package:sixam_mart/features/banner/controllers/banner_controller.dart';
 import 'package:sixam_mart/features/brands/controllers/brands_controller.dart';
 import 'package:sixam_mart/features/home/controllers/advertisement_controller.dart';
 import 'package:sixam_mart/features/home/controllers/home_controller.dart';
+import 'package:sixam_mart/features/home/controllers/thirty_minute_delivery_controller.dart';
 import 'package:sixam_mart/features/home/widgets/all_store_filter_widget.dart';
 import 'package:sixam_mart/features/home/widgets/cashback_logo_widget.dart';
 import 'package:sixam_mart/features/home/widgets/cashback_dialog_widget.dart';
@@ -46,6 +47,7 @@ import 'package:get/get.dart';
 import 'package:sixam_mart/features/home/widgets/module_view.dart';
 import 'package:sixam_mart/features/home/widgets/category_view.dart';
 import 'package:sixam_mart/features/home/widgets/category_tab_widget.dart';
+import 'package:sixam_mart/features/home/widgets/thirty_minute/thirty_minute_delivery_view.dart';
 import 'package:sixam_mart/features/parcel/screens/parcel_category_screen.dart';
 import 'package:sixam_mart/features/location/screens/pick_map_screen.dart';
 import 'package:sixam_mart/features/address/domain/models/address_model.dart';
@@ -126,6 +128,12 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    // Check if 30-minute mode is enabled and set button state accordingly
+    final thirtyController = Get.find<ThirtyMinuteDeliveryController>();
+    if (thirtyController.modeEnabled) {
+      _selectedButton = '30mins';
+    }
+    
     HomeScreen.loadData(false).then((value) {
       Get.find<SplashController>().getReferBottomSheetStatus();
 
@@ -185,6 +193,133 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       },
     ).then((value) => Get.find<SplashController>().saveReferBottomSheetStatus(false));
+  }
+
+  void _showThirtyMinDeliveryOptions() {
+    showModalBottomSheet(
+      isScrollControlled: true,
+      useRootNavigator: true,
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(Dimensions.radiusExtraLarge),
+          topRight: Radius.circular(Dimensions.radiusExtraLarge),
+        ),
+      ),
+      builder: (context) {
+        return Container(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: Dimensions.paddingSizeLarge),
+              Text(
+                'Choose Delivery Option',
+                style: robotoBold.copyWith(
+                  fontSize: Dimensions.fontSizeLarge,
+                ),
+              ),
+              const SizedBox(height: Dimensions.paddingSizeLarge),
+              InkWell(
+                onTap: () {
+                  Get.back();
+                  _handlePickupLocation(enableThirtyMode: true);
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                    border: Border.all(color: Colors.grey[300]!),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.location_on, color: Theme.of(context).primaryColor, size: 28),
+                      const SizedBox(width: Dimensions.paddingSizeDefault),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Pickup Location',
+                              style: robotoBold.copyWith(
+                                fontSize: Dimensions.fontSizeDefault,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Select location from map',
+                              style: robotoRegular.copyWith(
+                                fontSize: Dimensions.fontSizeSmall,
+                                color: Colors.grey[600],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey[400]),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: Dimensions.paddingSizeDefault),
+              InkWell(
+                onTap: () {
+                  Get.back();
+                  _handleManualAddress(enableThirtyMode: true);
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                    border: Border.all(color: Colors.grey[300]!),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.edit_location_alt, color: Theme.of(context).primaryColor, size: 28),
+                      const SizedBox(width: Dimensions.paddingSizeDefault),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Add Address Manually',
+                              style: robotoBold.copyWith(
+                                fontSize: Dimensions.fontSizeDefault,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Enter address details manually',
+                              style: robotoRegular.copyWith(
+                                fontSize: Dimensions.fontSizeSmall,
+                                color: Colors.grey[600],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey[400]),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(height: MediaQuery.of(context).viewInsets.bottom + Dimensions.paddingSizeDefault),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   void _showOneDayDeliveryOptions() {
@@ -314,7 +449,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _handlePickupLocation() {
+  void _handlePickupLocation({bool enableThirtyMode = false}) {
     Get.find<LocationController>().checkPermission(() async {
       if (ResponsiveHelper.isDesktop(context)) {
         showGeneralDialog(
@@ -329,7 +464,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 fromAddAddress: false,
                 route: 'home',
                 onPicked: (AddressModel address) {
-                  _saveAddressAndNavigate(address);
+                  _saveAddressAndNavigate(address, enableThirtyMode: enableThirtyMode);
                 },
               ),
             );
@@ -344,7 +479,7 @@ class _HomeScreenState extends State<HomeScreen> {
             canRoute: false,
             route: 'home',
             onPicked: (AddressModel address) {
-              _saveAddressAndNavigate(address);
+              _saveAddressAndNavigate(address, enableThirtyMode: enableThirtyMode);
             },
           ),
         );
@@ -352,7 +487,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  void _handleManualAddress() {
+  void _handleManualAddress({bool enableThirtyMode = false}) {
     Get.toNamed(
       RouteHelper.getAddAddressRoute(
         false,
@@ -362,10 +497,15 @@ class _HomeScreenState extends State<HomeScreen> {
     )?.then((value) {
       // After adding address, navigate back to home
       Get.offAllNamed(RouteHelper.getMainRoute('home'));
+      if(enableThirtyMode) {
+        _toggleThirtyMinuteMode(true);
+      } else {
+        _toggleThirtyMinuteMode(false);
+      }
     });
   }
 
-  void _saveAddressAndNavigate(AddressModel address) {
+  void _saveAddressAndNavigate(AddressModel address, {bool enableThirtyMode = false}) {
     Get.find<LocationController>().saveAddressAndNavigate(
       address,
       false,
@@ -375,6 +515,22 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     // Navigate back to home after saving address
     Get.offAllNamed(RouteHelper.getMainRoute('home'));
+    _toggleThirtyMinuteMode(enableThirtyMode, address: address);
+  }
+
+  void _toggleThirtyMinuteMode(bool enable, {AddressModel? address}) {
+    final controller = Get.find<ThirtyMinuteDeliveryController>();
+    if(enable) {
+      if(address != null) {
+        controller.enableMode(address);
+      } else {
+        // Try to get address from shared pref, but enable mode even if not available
+        final userAddress = AddressHelper.getUserAddressFromSharedPref();
+        controller.setAddressIfAvailable(userAddress);
+      }
+    } else {
+      controller.disableMode();
+    }
   }
 
   Future<void> loadTaxiApis() async{
@@ -495,15 +651,15 @@ class _HomeScreenState extends State<HomeScreen> {
                           colors: isDarkTheme
                               ? [
                                   darkThemeGreen.withOpacity(0.9),
-                                  Colors.white.withOpacity(0.3),
+                                  const Color(0xFFD0D0D0).withOpacity(0.3), // Darker off-white
                                   darkThemeGreen.withOpacity(0.75),
                                 ]
                               : [
                                   const Color(0xFFea8300), // Orange on top-left
-                                  Colors.white, // White in center
+                                  const Color(0xFFD0D0D0), // Darker off-white in center
                                   const Color(0xFF118244), // Green on bottom-right
                                 ],
-                          stops: const [0.0, 0.5, 1.0], // Orange at 0%, White at 50%, Green at 100%
+                          stops: const [0.0, 0.5, 1.0], // Orange at 0%, Darker off-white at 50%, Green at 100%
                         ),
                         borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
                       ),
@@ -696,7 +852,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                         setState(() {
                                           _selectedButton = '30mins';
                                         });
-                                        Get.toNamed(RouteHelper.getThirtyMinuteAddressRoute());
+                                        // Always show location selection first (like 1 day delivery)
+                                        _showThirtyMinDeliveryOptions();
                                       },
                                       child: _InfoPill(
                                         icon: Icons.bolt,
@@ -716,7 +873,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                         setState(() {
                                           _selectedButton = '1day';
                                         });
-                                        _showOneDayDeliveryOptions();
+                                        // Disable 30-minute mode and show default home
+                                        _toggleThirtyMinuteMode(false);
+                                        // Navigate to home to show default view
+                                        Get.offAllNamed(RouteHelper.getMainRoute('home'));
                                       },
                                       child: _InfoPill(
                                         icon: Icons.local_shipping,
@@ -736,6 +896,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         setState(() {
                                           _selectedButton = 'services';
                                         });
+                                        _toggleThirtyMinuteMode(false);
                                         Get.toNamed(RouteHelper.getServicesRoute());
                                       },
                                       child: _InfoPill(
@@ -757,16 +918,21 @@ class _HomeScreenState extends State<HomeScreen> {
                   SliverToBoxAdapter(
                     child: Center(child: SizedBox(
                       width: Dimensions.webMaxWidth,
-                      child: !showMobileModule ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      child: GetBuilder<ThirtyMinuteDeliveryController>(builder: (thirtyController) {
+                        if(thirtyController.modeEnabled) {
+                          return ThirtyMinuteDeliveryView(controller: thirtyController);
+                        }
+                        return !showMobileModule ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
-                        isGrocery ? const GroceryHomeScreen()
-                            : isPharmacy ? const PharmacyHomeScreen()
-                            : isFood ? const FoodHomeScreen()
-                            : isShop ? const ShopHomeScreen()
-                            : isTaxi ? const TaxiHomeScreen()
-                            : const SizedBox(),
+                          isGrocery ? const GroceryHomeScreen()
+                              : isPharmacy ? const PharmacyHomeScreen()
+                              : isFood ? const FoodHomeScreen()
+                              : isShop ? const ShopHomeScreen()
+                              : isTaxi ? const TaxiHomeScreen()
+                              : const SizedBox(),
 
-                      ]) : ModuleView(splashController: splashController),
+                        ]) : ModuleView(splashController: splashController);
+                      }),
                     )),
                   ),
 

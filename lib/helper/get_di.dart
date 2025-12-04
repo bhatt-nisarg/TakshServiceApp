@@ -13,6 +13,7 @@ import 'package:sixam_mart/features/coupon/domain/repositories/coupon_repository
 import 'package:sixam_mart/features/coupon/domain/repositories/coupon_repository_interface.dart';
 import 'package:sixam_mart/features/home/controllers/advertisement_controller.dart';
 import 'package:sixam_mart/features/home/controllers/home_controller.dart';
+import 'package:sixam_mart/features/home/controllers/thirty_minute_delivery_controller.dart';
 import 'package:sixam_mart/features/home/domain/repositories/advertisement_repository.dart';
 import 'package:sixam_mart/features/home/domain/repositories/advertisement_repository_interface.dart';
 import 'package:sixam_mart/features/home/domain/repositories/home_repository.dart';
@@ -153,6 +154,7 @@ import 'package:sixam_mart/features/search/domain/services/search_service.dart';
 import 'package:sixam_mart/features/search/domain/services/search_service_interface.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/splash/domain/repositories/splash_repository.dart';
+import 'package:sixam_mart/features/support/controllers/support_controller.dart';
 import 'package:sixam_mart/features/splash/domain/repositories/splash_repository_interface.dart';
 import 'package:sixam_mart/features/splash/domain/services/splash_service.dart';
 import 'package:sixam_mart/features/splash/domain/services/splash_service_interface.dart';
@@ -473,6 +475,7 @@ Future<Map<String, Map<String, String>>> init() async {
   Get.lazyPut(() => StoreController(storeServiceInterface: Get.find()));
   Get.lazyPut(() => FavouriteController(favouriteServiceInterface: Get.find()));
   Get.lazyPut(() => HomeController(homeServiceInterface: Get.find()));
+  Get.put(ThirtyMinuteDeliveryController(), permanent: true);
   Get.lazyPut(() => SearchController(searchServiceInterface: Get.find()));
   Get.lazyPut(() => CouponController(couponServiceInterface: Get.find()));
   Get.lazyPut(() => OrderController(orderServiceInterface: Get.find()));
@@ -498,6 +501,7 @@ Future<Map<String, Map<String, String>>> init() async {
   Get.lazyPut(() => TaxiVendorController(taxiVendorServiceInterface: Get.find()));
   Get.lazyPut(() => TaxiOrderController(taxiOrderServiceInterface: Get.find()));
   Get.lazyPut(() => TaxiFavouriteController(taxiFavouriteServiceInterface: Get.find()));
+  Get.lazyPut(() => SupportController(apiClient: Get.find()));
 
   /// Retrieving localized data
   Map<String, Map<String, String>> languages = {};

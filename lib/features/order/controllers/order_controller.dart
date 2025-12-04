@@ -5,6 +5,7 @@ import 'package:sixam_mart/features/order/domain/models/order_cancellation_body.
 import 'package:sixam_mart/features/order/domain/models/order_details_model.dart';
 import 'package:sixam_mart/features/order/domain/models/order_model.dart';
 import 'package:sixam_mart/features/order/domain/services/order_service_interface.dart';
+import 'package:sixam_mart/features/home/domain/models/thirty_minute_delivery_models.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
 
 class OrderController extends GetxController implements GetxService {
@@ -59,6 +60,36 @@ class OrderController extends GetxController implements GetxService {
 
   List<String?>? _supportReasons;
   List<String?>? get supportReasons => _supportReasons;
+
+  // 30-minute delivery orders
+  List<ThirtyMinuteOrderModel> _thirtyMinuteOrders = [];
+  List<ThirtyMinuteOrderModel> get thirtyMinuteOrders => _thirtyMinuteOrders;
+
+  void addThirtyMinuteOrder(ThirtyMinuteOrderModel order) {
+    _thirtyMinuteOrders.insert(0, order);
+    update();
+  }
+
+  void updateThirtyMinuteOrder(ThirtyMinuteOrderModel order) {
+    final index = _thirtyMinuteOrders.indexWhere((o) => o.orderNumber == order.orderNumber);
+    if (index != -1) {
+      _thirtyMinuteOrders[index] = order;
+      update();
+    }
+  }
+
+  void removeThirtyMinuteOrder(String orderNumber) {
+    _thirtyMinuteOrders.removeWhere((o) => o.orderNumber == orderNumber);
+    update();
+  }
+
+  List<ThirtyMinuteOrderModel> getRunningThirtyMinuteOrders() {
+    return _thirtyMinuteOrders.where((o) => !o.isDelivered && !o.isCancelled).toList();
+  }
+
+  List<ThirtyMinuteOrderModel> getHistoryThirtyMinuteOrders() {
+    return _thirtyMinuteOrders.where((o) => o.isDelivered || o.isCancelled).toList();
+  }
 
   void expandedUpdate(bool status){
     _isExpanded = status;

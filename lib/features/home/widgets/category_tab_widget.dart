@@ -28,7 +28,8 @@ class _CategoryTabWidgetState extends State<CategoryTabWidget> {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<CategoryController>(builder: (categoryController) {
-      if (categoryController.categoryList == null || categoryController.categoryList!.isEmpty) {
+      if (categoryController.categoryList == null ||
+          categoryController.categoryList!.isEmpty) {
         return const SizedBox();
       }
 
@@ -50,7 +51,8 @@ class _CategoryTabWidgetState extends State<CategoryTabWidget> {
                 controller: _scrollController,
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: Dimensions.paddingSizeSmall),
                 itemCount: categoryController.categoryList!.length,
                 itemBuilder: (context, index) {
                   final isSelected = _selectedIndex == index;
@@ -69,7 +71,8 @@ class _CategoryTabWidgetState extends State<CategoryTabWidget> {
                           categoryController.categoryList![index].name!,
                         ));
                       },
-                      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                      borderRadius:
+                          BorderRadius.circular(Dimensions.radiusDefault),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: Dimensions.paddingSizeSmall,
@@ -77,9 +80,12 @@ class _CategoryTabWidgetState extends State<CategoryTabWidget> {
                         ),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? Theme.of(context).primaryColor.withValues(alpha: 0.1)
+                              ? Theme.of(context)
+                                  .primaryColor
+                                  .withValues(alpha: 0.1)
                               : Theme.of(context).colorScheme.surface,
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                          borderRadius:
+                              BorderRadius.circular(Dimensions.radiusDefault),
                           border: Border.all(
                             color: isSelected
                                 ? Theme.of(context).primaryColor
@@ -91,15 +97,18 @@ class _CategoryTabWidgetState extends State<CategoryTabWidget> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                              borderRadius:
+                                  BorderRadius.circular(Dimensions.radiusSmall),
                               child: CustomImage(
-                                image: '${categoryController.categoryList![index].imageFullUrl}',
+                                image:
+                                    '${categoryController.categoryList![index].imageFullUrl}',
                                 height: 30,
                                 width: 30,
                                 fit: BoxFit.cover,
                               ),
                             ),
-                            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                            const SizedBox(
+                                width: Dimensions.paddingSizeExtraSmall),
                             Flexible(
                               child: Text(
                                 categoryController.categoryList![index].name!,
@@ -107,7 +116,10 @@ class _CategoryTabWidgetState extends State<CategoryTabWidget> {
                                   fontSize: Dimensions.fontSizeSmall,
                                   color: isSelected
                                       ? Theme.of(context).primaryColor
-                                      : Theme.of(context).textTheme.bodyLarge!.color,
+                                      : Theme.of(context)
+                                          .textTheme
+                                          .bodyLarge!
+                                          .color,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -127,12 +139,15 @@ class _CategoryTabWidgetState extends State<CategoryTabWidget> {
 }
 
 class CategoryTabShimmer extends StatelessWidget {
+  const CategoryTabShimmer({super.key});
+
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+      padding:
+          const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
       itemCount: 8,
       itemBuilder: (context, index) {
         return Padding(
@@ -162,4 +177,3 @@ class CategoryTabShimmer extends StatelessWidget {
     );
   }
 }
-

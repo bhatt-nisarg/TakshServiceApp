@@ -8,6 +8,7 @@ import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/common/widgets/footer_view.dart';
 import 'package:sixam_mart/common/widgets/menu_drawer.dart';
 import 'package:sixam_mart/features/support/widgets/support_button_widget.dart';
+import 'package:sixam_mart/features/support/widgets/call_back_dialog_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher_string.dart';
@@ -70,6 +71,24 @@ class _SupportScreenState extends State<SupportScreen> {
                   path: Get.find<SplashController>().configModel!.email,
                 );
                 launchUrlString(emailLaunchUri.toString());
+              },
+            ),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+
+            SupportButtonWidget(
+              icon: Icons.phone_callback, title: 'call_me_back'.tr, color: Colors.orange,
+              info: 'request_a_call_back'.tr,
+              onTap: () {
+                if (ResponsiveHelper.isDesktop(context)) {
+                  Get.dialog(const Dialog(child: CallBackDialogWidget()));
+                } else {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) => const CallBackDialogWidget(),
+                  );
+                }
               },
             ),
 

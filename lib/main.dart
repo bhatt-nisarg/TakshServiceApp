@@ -13,6 +13,33 @@ import 'package:sixam_mart/helper/auth_helper.dart';
 import 'package:sixam_mart/helper/notification_helper.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
+import 'package:sixam_mart/services/locale/language_en.dart';
+import 'package:sixam_mart/services/locale/languages.dart';
+import 'package:sixam_mart/services/model/bank_list_response.dart';
+import 'package:sixam_mart/services/model/booking_data_model.dart';
+import 'package:sixam_mart/services/model/booking_detail_model.dart';
+import 'package:sixam_mart/services/model/booking_status_model.dart';
+import 'package:sixam_mart/services/model/category_model.dart';
+import 'package:sixam_mart/services/model/coupon_list_model.dart';
+import 'package:sixam_mart/services/model/dashboard_model.dart';
+import 'package:sixam_mart/services/model/get_my_post_job_list_response.dart';
+import 'package:sixam_mart/services/model/notification_model.dart';
+import 'package:sixam_mart/services/model/provider_info_response.dart';
+import 'package:sixam_mart/services/model/remote_config_data_model.dart';
+import 'package:sixam_mart/services/model/service_data_model.dart';
+import 'package:sixam_mart/services/model/service_detail_response.dart';
+import 'package:sixam_mart/services/model/user_data_model.dart';
+import 'package:sixam_mart/services/model/user_wallet_history.dart';
+import 'package:sixam_mart/services/screens/blog/model/blog_detail_response.dart';
+import 'package:sixam_mart/services/screens/blog/model/blog_response_model.dart';
+import 'package:sixam_mart/services/screens/helpDesk/model/help_desk_response.dart';
+import 'package:sixam_mart/services/services/auth_services.dart';
+import 'package:sixam_mart/services/services/chat_services.dart';
+import 'package:sixam_mart/services/services/user_services.dart';
+import 'package:sixam_mart/services/store/app_configuration_store.dart';
+import 'package:sixam_mart/services/store/app_store.dart';
+import 'package:sixam_mart/services/store/filter_store.dart';
+import 'package:sixam_mart/services/store/roles_and_permission_store.dart';
 import 'package:sixam_mart/theme/dark_theme.dart';
 import 'package:sixam_mart/theme/light_theme.dart';
 import 'package:sixam_mart/util/app_constants.dart';
@@ -37,6 +64,49 @@ import 'helper/get_di.dart' as di;
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
+
+//endregion
+//region Mobx Stores
+AppStore appStore = AppStore();
+FilterStore filterStore = FilterStore();
+AppConfigurationStore appConfigurationStore = AppConfigurationStore();
+RolesAndPermissionStore rolesAndPermissionStore = RolesAndPermissionStore();
+//endregion
+
+//region Global Variables
+BaseLanguage language = LanguageEn();
+//endregion
+
+//region Services
+UserService userService = UserService();
+AuthService authService = AuthService();
+ChatServices chatServices = ChatServices();
+RemoteConfigDataModel remoteConfigDataModel = RemoteConfigDataModel();
+//endregion
+
+//region Cached Response Variables for Dashboard Tabs
+DashboardResponse? cachedDashboardResponse;
+List<BookingData>? cachedBookingList;
+List<CategoryData>? cachedCategoryList;
+List<BookingStatusResponse>? cachedBookingStatusDropdown;
+List<PostJobData>? cachedPostJobList;
+List<WalletDataElement>? cachedWalletHistoryList;
+
+List<ServiceData>? cachedServiceFavList;
+List<UserData>? cachedProviderFavList;
+List<UserData>? cachedHandymanList;
+List<BlogData>? cachedBlogList;
+List<RatingData>? cachedRatingList;
+List<HelpDeskListData>? cachedHelpDeskListData;
+List<NotificationData>? cachedNotificationList;
+CouponListResponse? cachedCouponListResponse;
+List<BankHistory>? cachedBankList;
+List<(int blogId, BlogDetailResponse list)?> cachedBlogDetail = [];
+List<(int serviceId, ServiceDetailResponse list)?> listOfCachedData = [];
+List<(int providerId, ProviderInfoResponse list)?> cachedProviderList = [];
+List<(int categoryId, List<CategoryData> list)?> cachedSubcategoryList = [];
+List<(int bookingId, BookingDetailResponse list)?> cachedBookingDetailList = [];
+//endregion
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 

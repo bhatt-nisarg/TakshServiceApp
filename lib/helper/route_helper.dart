@@ -85,6 +85,10 @@ import 'package:sixam_mart/features/wallet/screens/wallet_screen.dart';
 import 'package:sixam_mart/features/menu/screens/create_application_screen.dart';
 import 'package:sixam_mart/features/menu/screens/create_website_screen.dart';
 import 'package:sixam_mart/features/home/screens/thirty_minute_address_screen.dart';
+import 'package:sixam_mart/features/home/screens/thirty_minute_item_details_screen.dart';
+import 'package:sixam_mart/features/home/domain/models/thirty_minute_delivery_models.dart';
+
+import '../services/screens/dashboard/fragment/dashboard_fragment.dart';
 
 class RouteHelper {
   static const String initial = '/';
@@ -157,6 +161,7 @@ class RouteHelper {
   static const String createApplication = '/create-application';
   static const String createWebsite = '/create-website';
   static const String thirtyMinuteAddress = '/thirty-minute-address';
+  static const String thirtyMinuteItemDetails = '/thirty-minute-item-details';
 
   // static const String newHome = '/new-home';
   // static const String taxiModuleLocation = '/texi-module-location';
@@ -264,6 +269,18 @@ class RouteHelper {
   static String getCartRoute() => cart;
   static String getAddAddressRoute(bool fromCheckout, bool fromRide, int? zoneId, {bool isNavbar = false}) => '$addAddress?page=${fromCheckout ? 'checkout' : 'address'}&ride=$fromRide&zone_id=$zoneId&navbar=$isNavbar';
   static String getThirtyMinuteAddressRoute() => thirtyMinuteAddress;
+  static String getThirtyMinuteItemDetailsRoute(ThirtyMinuteItemModel item) {
+    String data = base64Url.encode(utf8.encode(jsonEncode({
+      'id': item.id,
+      'name': item.name,
+      'storeName': item.storeName,
+      'price': item.price,
+      'imagePath': item.imagePath,
+      'etaLabel': item.etaLabel,
+      'tags': item.tags,
+    })));
+    return '$thirtyMinuteItemDetails?data=$data';
+  }
   static String getEditAddressRoute(AddressModel? address, {bool fromGuest = false}) {
     String data = 'null';
     if(address != null) {
@@ -535,7 +552,9 @@ class RouteHelper {
           : Get.parameters['page'] == 'refund-policy' ? HtmlType.refund : HtmlType.aboutUs,
     )),
     GetPage(name: categories, page: () => getRoute(const CategoryScreen())),
-    GetPage(name: services, page: () => getRoute(const ServicesCategoryView())),
+    /// Service Category View here i change route from Service CategoryView to DashboardFragment
+    GetPage(name: services, page: () => getRoute(DashboardFragment())),
+        // const ServicesCategoryView())),
     GetPage(name: categoryItem, page: () {
       List<int> decode = base64Decode(Get.parameters['name']!.replaceAll(' ', '+'));
       String data = utf8.decode(decode);
@@ -645,6 +664,20 @@ class RouteHelper {
     GetPage(name: createApplication, page: () => const CreateApplicationScreen()),
     GetPage(name: createWebsite, page: () => const CreateWebsiteScreen()),
     GetPage(name: thirtyMinuteAddress, page: () => const ThirtyMinuteAddressScreen()),
+    GetPage(name: thirtyMinuteItemDetails, page: () {
+      final data = Get.parameters['data']!;
+      final decoded = jsonDecode(utf8.decode(base64Url.decode(data)));
+      final item = ThirtyMinuteItemModel(
+        id: decoded['id'],
+        name: decoded['name'],
+        storeName: decoded['storeName'],
+        price: decoded['price'].toDouble(),
+        imagePath: decoded['imagePath'],
+        etaLabel: decoded['etaLabel'],
+        tags: List<String>.from(decoded['tags']),
+      );
+      return ThirtyMinuteItemDetailsScreen(item: item);
+    }),
 
     // GetPage(name: newHome, page: () => getRoute(const TaxiHomeScreen())),
     // GetPage(name: taxiModuleLocation, page: () {

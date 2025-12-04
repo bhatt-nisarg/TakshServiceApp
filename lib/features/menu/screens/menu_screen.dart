@@ -91,7 +91,9 @@ class _MenuScreenState extends State<MenuScreen> {
                         ),
                       ),
                     ) : isLoggedIn ? Text(
-                      profileController.userInfoModel != null ? DateConverter.containTAndZToUTCFormat(profileController.userInfoModel!.createdAt!) : '',
+                      profileController.userInfoModel != null && profileController.userInfoModel!.email != null 
+                          ? profileController.userInfoModel!.email! 
+                          : (profileController.userInfoModel != null ? DateConverter.containTAndZToUTCFormat(profileController.userInfoModel!.createdAt!) : ''),
                       style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).cardColor),
                     ) : InkWell(
                       onTap: () async {

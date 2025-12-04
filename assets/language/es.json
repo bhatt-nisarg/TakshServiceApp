@@ -1497,5 +1497,6 @@
   "are_you_sure_you_want_to_update_trip_duration_to": "¿Estás seguro de que quieres actualizar la duración del viaje a",
   "your_cart_has_been_cleared_as_the_selected_zone_does_not_support_the_previous_pickup_point": "Tu carrito ha sido vaciado porque la zona seleccionada no admite el punto de recogida anterior.",
   "you_cant_add_more_than": "No puedes añadir más de",
-  "quantities_of_this_vehicle": "Cantidades de este vehículo"
+  "quantities_of_this_vehicle": "Cantidades de este vehículo",
+  "buy_now": "Comprar ahora"
 }

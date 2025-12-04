@@ -2,6 +2,8 @@ import 'package:sixam_mart/common/widgets/custom_ink_well.dart';
 import 'package:sixam_mart/features/order/controllers/order_controller.dart';
 import 'package:sixam_mart/features/order/domain/models/order_model.dart';
 import 'package:sixam_mart/features/order/widgets/order_shimmer_widget.dart';
+import 'package:sixam_mart/features/order/widgets/thirty_minute_order_widget.dart';
+import 'package:sixam_mart/features/home/controllers/thirty_minute_delivery_controller.dart';
 import 'package:sixam_mart/helper/date_converter.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
@@ -32,7 +34,19 @@ class OrderViewWidget extends StatelessWidget {
           paginatedOrderModel = isRunning ? orderController.runningOrderModel : orderController.historyOrderModel;
         }
 
-        return paginatedOrderModel != null ? paginatedOrderModel.orders!.isNotEmpty ? RefreshIndicator(
+        // Get 30-minute orders
+        final thirtyMinuteOrders = isRunning 
+            ? orderController.getRunningThirtyMinuteOrders()
+            : orderController.getHistoryThirtyMinuteOrders();
+        final thirtyController = Get.isRegistered<ThirtyMinuteDeliveryController>()
+            ? Get.find<ThirtyMinuteDeliveryController>()
+            : null;
+
+        final hasRegularOrders = paginatedOrderModel != null && paginatedOrderModel.orders!.isNotEmpty;
+        final hasThirtyMinOrders = thirtyMinuteOrders.isNotEmpty;
+        final hasAnyOrders = hasRegularOrders || hasThirtyMinOrders;
+
+        return (paginatedOrderModel != null || hasThirtyMinOrders) ? hasAnyOrders ? RefreshIndicator(
           onRefresh: () async {
             if(isRunning) {
               await orderController.getRunningOrders(1, isUpdate: true);
@@ -57,25 +71,32 @@ class OrderViewWidget extends StatelessWidget {
                         orderController.getHistoryOrders(offset!, isUpdate: true);
                       }
                     },
-                    totalSize: isRunning ? orderController.runningOrderModel!.totalSize : orderController.historyOrderModel!.totalSize,
-                    offset: isRunning ? orderController.runningOrderModel!.offset : orderController.historyOrderModel!.offset,
-                    itemView: GridView.builder(
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisSpacing: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeExtremeLarge : Dimensions.paddingSizeLarge,
-                        mainAxisSpacing: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeExtremeLarge : 0,
-                        // childAspectRatio: ResponsiveHelper.isDesktop(context) ? 5 : 4.5,
-                        mainAxisExtent: ResponsiveHelper.isDesktop(context) ? 130 : 100,
-                        crossAxisCount: ResponsiveHelper.isMobile(context) ? 1 : 2,
-                      ),
-                      physics: const NeverScrollableScrollPhysics(),
-                      shrinkWrap: true,
-                      padding: ResponsiveHelper.isDesktop(context) ? const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeLarge) : const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                      itemCount: paginatedOrderModel.orders!.length,
-                      itemBuilder: (context, index) {
-                        bool isParcel = paginatedOrderModel!.orders![index].orderType == 'parcel';
-                        bool isPrescription = paginatedOrderModel.orders![index].prescriptionOrder!;
+                    totalSize: (isRunning ? orderController.runningOrderModel?.totalSize : orderController.historyOrderModel?.totalSize) ?? 0,
+                    offset: (isRunning ? orderController.runningOrderModel?.offset : orderController.historyOrderModel?.offset) ?? 0,
+                    itemView: Column(
+                      children: [
+                        // 30-minute orders first
+                        if (hasThirtyMinOrders)
+                          ...List.generate(thirtyMinuteOrders.length, (index) {
+                            return ThirtyMinuteOrderWidget(
+                              order: thirtyMinuteOrders[index],
+                              timelineLabels: thirtyController?.timelineLabels ?? const [
+                                'Order Placed',
+                                'Order Accepted',
+                                'Order Picked',
+                                'Out for Delivery',
+                                'Delivered',
+                              ],
+                              isRunning: isRunning,
+                            );
+                          }),
+                        // Regular orders
+                        if (hasRegularOrders)
+                          ...List.generate(paginatedOrderModel!.orders!.length, (index) {
+                            bool isParcel = paginatedOrderModel!.orders![index].orderType == 'parcel';
+                            bool isPrescription = paginatedOrderModel.orders![index].prescriptionOrder!;
 
-                        return Container(
+                            return Container(
                           padding: ResponsiveHelper.isDesktop(context) ? const EdgeInsets.all(Dimensions.paddingSizeSmall) : null,
                           margin: ResponsiveHelper.isDesktop(context) ? const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall) : null,
                           decoration: ResponsiveHelper.isDesktop(context) ? BoxDecoration(
@@ -222,7 +243,9 @@ class OrderViewWidget extends StatelessWidget {
                             ]),
                           ),
                         );
-                      },),
+                          }),
+                      ],
+                    ),
                   ),
                 ),
               ),

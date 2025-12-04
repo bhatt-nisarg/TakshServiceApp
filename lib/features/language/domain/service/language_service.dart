@@ -10,9 +10,8 @@ class LanguageService implements LanguageServiceInterface {
 
   @override
   bool setLTR(Locale locale) {
-    bool isLtr = true;
-    locale.languageCode == 'ar' ? isLtr = false : isLtr = true;
-    return isLtr;
+    // All current languages (en, hi, es, bn) are LTR
+    return true;
   }
 
   @override

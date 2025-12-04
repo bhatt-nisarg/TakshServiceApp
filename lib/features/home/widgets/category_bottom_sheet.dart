@@ -48,8 +48,10 @@ class CategoryBottomSheet extends StatelessWidget {
                   ? GridView.builder(
                       shrinkWrap: true,
                       physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      padding:
+                          const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 4,
                         childAspectRatio: 0.85,
                         mainAxisSpacing: Dimensions.paddingSizeSmall,
@@ -65,11 +67,13 @@ class CategoryBottomSheet extends StatelessWidget {
                               categoryController.categoryList![index].name!,
                             ));
                           },
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                          borderRadius:
+                              BorderRadius.circular(Dimensions.radiusDefault),
                           child: Container(
                             decoration: BoxDecoration(
                               color: Theme.of(context).colorScheme.surface,
-                              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                              borderRadius: BorderRadius.circular(
+                                  Dimensions.radiusDefault),
                               border: Border.all(
                                 color: Theme.of(context).dividerColor,
                                 width: 1,
@@ -79,21 +83,26 @@ class CategoryBottomSheet extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 ClipRRect(
-                                  borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                                  borderRadius: BorderRadius.circular(
+                                      Dimensions.radiusSmall),
                                   child: CustomImage(
-                                    image: '${categoryController.categoryList![index].imageFullUrl}',
+                                    image:
+                                        '${categoryController.categoryList![index].imageFullUrl}',
                                     height: 50,
                                     width: 50,
                                     fit: BoxFit.cover,
                                   ),
                                 ),
-                                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                                const SizedBox(
+                                    height: Dimensions.paddingSizeExtraSmall),
                                 Padding(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: Dimensions.paddingSizeExtraSmall,
+                                    horizontal:
+                                        Dimensions.paddingSizeExtraSmall,
                                   ),
                                   child: Text(
-                                    categoryController.categoryList![index].name!,
+                                    categoryController
+                                        .categoryList![index].name!,
                                     style: robotoMedium.copyWith(
                                       fontSize: Dimensions.fontSizeSmall,
                                     ),
@@ -168,4 +177,3 @@ class CategoryBottomSheetShimmer extends StatelessWidget {
     );
   }
 }
-
